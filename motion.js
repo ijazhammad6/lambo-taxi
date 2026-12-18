@@ -23,7 +23,7 @@ function dimensions(){
  gallerySpan=Math.max(1,ride.offsetHeight-rideStage.offsetHeight);
  fitStreet(w,h);
  one('#journey').style.top=(start*span)+'px';
- lastY=lastScene=lastGallery=-1;schedule()
+ lastY=lastScene=lastGallery=-1;smoothY=targetY=scrollY;render(smoothY)
 }
 // Pre-rendered panel materials share the same coordinates as the rolling chassis.
 const layers=[{"a":0.617,"b":0.799,"x":-0.03,"y":-0.405,"tilt":-3,"yaw":8},{"a":0.659,"b":0.835,"x":0.205,"y":-0.16,"tilt":6,"yaw":-17},{"a":0.688,"b":0.854,"x":0.22,"y":0.13,"tilt":-6,"yaw":20},{"a":0.667,"b":0.875,"x":0.167,"y":0.2,"tilt":7,"yaw":25},{"a":0.714,"b":0.888,"x":-0.115,"y":-0.183,"tilt":-7,"yaw":-16},{"a":0.736,"b":0.906,"x":-0.202,"y":0.073,"tilt":-4,"yaw":16},{"a":0.737,"b":0.914,"x":-0.117,"y":-0.267,"tilt":-9,"yaw":15}];
@@ -246,9 +246,7 @@ function setTheme(next){
 }
 const assembly=one('.assembly'),shotWrap=one('.shots');
 let prevDark=null,prevHidden=null,prevVal=-1,prevOut=-1,lastY=-1,lastGallery=-1;
-function update(){
- queued=false;
- const y=window.scrollY;
+function render(y){
  if(y===lastY)return;
  lastY=y;
  const t=clamp(y/span),out=smooth(0,.13,t),dark=out>.102;
@@ -284,7 +282,18 @@ function update(){
  if(y>=rideTop-viewHeight*1.1&&y<=appTop+viewHeight)cinema(y);
  setTheme(y>=appTop-headHeight*.53?'app':y>=rideTop-viewHeight*.28?'ride':out>=.91?'journey':'intro');
 }
-function schedule(){if(queued)return;queued=true;requestAnimationFrame(update)}
+// Inertial scroll smoothing: ease the rendered position toward the real scroll
+// position every frame so wheel/trackpad steps flow smoothly instead of jumping.
+let targetY=scrollY,smoothY=targetY,ticking=false;
+const EASE=0.16;
+function frame(){
+ const diff=targetY-smoothY;
+ if(reduced.matches||Math.abs(diff)<0.5){smoothY=targetY;ticking=false;render(smoothY);return}
+ smoothY+=diff*EASE;
+ render(smoothY);
+ requestAnimationFrame(frame)
+}
+function schedule(){targetY=scrollY;if(!ticking){ticking=true;requestAnimationFrame(frame)}}
 function go(position,soft=false){
  window.scrollTo({top:Math.max(0,position),behavior:soft&&!reduced.matches?'smooth':'instant'})
 }
@@ -405,4 +414,4 @@ if('ResizeObserver' in window){
 }else window.addEventListener('resize',dimensions);
 window.addEventListener('scroll',schedule,{passive:true});
 window.addEventListener('pageshow',dimensions);
-dimensions();update();
+dimensions();
