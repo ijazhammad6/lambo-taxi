@@ -33,7 +33,7 @@ nav a.active::after,nav a:hover::after{transform:scaleX(1)}
 .get svg{height:1.27em;width:1.27em}
 #head:is(.night,.dim) .get{background:var(--orange);color:var(--black)}
 .get:hover,#head:is(.night,.dim) .get:hover{transform:translateY(-2px);background:var(--orange);color:var(--black)}
-.track{position:relative;height:485svh;background:#0a0a0a}
+.track{position:relative;height:660svh;background:#0a0a0a}
 .stage{height:var(--v);width:100%;position:sticky;top:0;overflow:hidden;isolation:isolate}
 #journey{position:absolute;top:62svh}
 .intro,.heroInk,.assembly,.drive,.atlas{position:absolute;inset:0}
