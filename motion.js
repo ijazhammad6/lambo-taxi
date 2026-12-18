@@ -12,114 +12,81 @@ const title=one('#phase'),art=one('.assemblyArt'),canvas=one('#parts'),ctx=canva
 const bodyShell=one('.bodyShell'),panelBox=one('.panels'),beams=many('.beam');let completed=one('.complete');
 const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Anticipation builds.","Watch your ride approach in real time."],["Your ride has arrived.","Cardiff Bay · Your driver is outside."]];
 const nav=many('nav a'),ride=one('#ride'),app=one('#app'),shots=many('.shots picture'),buttons=many('.selectShots button');
-const sideSprings=many('.coil img'),meta=one('meta[name="theme-color"]');
+const meta=one('meta[name="theme-color"]');
 let span,rideTop,appTop,mode='',queued=false;
 const rideStage=one('.rideStage');
 let viewHeight,headHeight,gallerySpan;
 function dimensions(){
- const w=stage.clientWidth,h=stage.clientHeight;
+ const h=stage.clientHeight;
  viewHeight=h;headHeight=header.offsetHeight;
  span=track.offsetHeight-h;rideTop=ride.offsetTop;appTop=app.offsetTop;
  gallerySpan=Math.max(1,ride.offsetHeight-rideStage.offsetHeight);
- fitStreet(w,h);
+
  one('#journey').style.top=(start*span)+'px';
- lastY=lastScene=lastGallery=-1;smoothY=targetY=scrollY;render(smoothY)
+ lastY=lastScene=lastGallery=-1;schedule()
 }
 // Pre-rendered panel materials share the same coordinates as the rolling chassis.
 const layers=[{"a":0.617,"b":0.799,"x":-0.03,"y":-0.405,"tilt":-3,"yaw":8},{"a":0.659,"b":0.835,"x":0.205,"y":-0.16,"tilt":6,"yaw":-17},{"a":0.688,"b":0.854,"x":0.22,"y":0.13,"tilt":-6,"yaw":20},{"a":0.667,"b":0.875,"x":0.167,"y":0.2,"tilt":7,"yaw":25},{"a":0.714,"b":0.888,"x":-0.115,"y":-0.183,"tilt":-7,"yaw":-16},{"a":0.736,"b":0.906,"x":-0.202,"y":0.073,"tilt":-4,"yaw":16},{"a":0.737,"b":0.914,"x":-0.117,"y":-0.267,"tilt":-9,"yaw":15}];
 const panels=many('.part').map((el,i)=>({...layers[i],el}));
-const atlas=one('.atlas'),chart=one('#chart'),way=one('#bayRoute'),driver=one('#driverMarker');
-const drive=one('.drive'),street=one('#street'),surface=street.getContext('2d'),sky=one('.skyline');
-const reflection=one('.wetLight');
+const atlas=one('.atlas'),way=one('#bayRoute'),mapCtx=one('#driverPath').getContext('2d');
+const drive=one('.drive'),sky=one('.skyline'),reflection=one('.wetLight');
 // Cache the route at rest. No SVG geometry or element sizes are queried in scroll handlers.
 function sample(path,count){
  const length=path.getTotalLength();
  const points=Array.from({length:count+1},(_,i)=>path.getPointAtLength(length*i/count));
  return {length,points}
 }
-const trackPoints=sample(road,500).points,bay=sample(way,220);
-const trackMotion=bay.points.map((p,i)=>{
- const q=bay.points[Math.max(0,i-1)];
- return 'translate('+p.x+' '+p.y+') rotate('+(i===0?85:Math.atan2(p.y-q.y,p.x-q.x)*180/Math.PI+90)+')'
-});
-way.style.strokeDasharray=bay.length;
-const sparks=new Map();
-function glowTexture(colour){
- if(sparks.has(colour))return sparks.get(colour);
- const tile=document.createElement('canvas');tile.width=tile.height=64;
- const c=tile.getContext('2d'),g=c.createRadialGradient(32,32,0,32,32,32);
- g.addColorStop(0,colour);g.addColorStop(1,'rgba(255,114,26,0)');
- c.fillStyle=g;c.fillRect(0,0,64,64);sparks.set(colour,tile);return tile
+const trackPoints=sample(road,1000).points,bay=sample(way,600);
+const routePath=new Path2D(way.getAttribute('d'));
+const arrowPath=new Path2D('M0 -10L8 8 0 5 -8 8Z');
+const c=mapCtx;
+c.setTransform(2,0,0,2,-200,-120);
+c.lineCap=c.lineJoin='round';
+function marker(x,y,r,colour,stroke,width){
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=colour;c.fill();
+ if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
 }
-let roadW=0,roadH=0,previousTravel=-1;
-function fitStreet(w,h){
- if(w===roadW&&h===roadH)return;
- roadW=w;roadH=h;previousTravel=-1;
- const scale=Math.min(1,900/w,880/h);
- street.width=Math.round(w*scale);street.height=Math.round(h*.72*scale);
- surface.setTransform(scale,0,0,scale,0,-h*.28*scale)
+// The map is a still layer. Only the small region around the route changes.
+function paintRoute(f){
+ const index=f*600,i=Math.floor(index),frac=index-i;
+ const p=bay.points[i],q=bay.points[Math.min(600,i+1)];
+ const a=bay.points[Math.max(0,i-14)],b=bay.points[Math.min(600,i+14)];
+ c.clearRect(100,60,230,240);
+ if(f>0){
+  c.setLineDash([bay.length*f,bay.length+1]);
+  c.lineWidth=4;c.strokeStyle='#ff6826';c.stroke(routePath);c.setLineDash([]);
+ }
+ marker(126,98,6,'#141414','#ff6426',3);
+ marker(298,282,20,'#ff642633');marker(298,282,7,'#ff6426','#fff',3);
+ c.save();
+ c.translate(p.x+(q.x-p.x)*frac,p.y+(q.y-p.y)*frac);
+ marker(0,0,14,'#101010','#fff',1.8);
+ c.rotate(Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2);
+ c.fillStyle='#ff762e';c.fill(arrowPath);c.restore()
 }
-// Project dashed lane edges and street-light highlights into the approaching camera.
-function streetView(travel){
- const w=roadW,h=roadH,c=surface,vy=.452*h,vx=w*(.63+.048*travel);
- const spanX=Math.min(w,h*1.36),distance=travel*41;
- c.clearRect(0,0,w,h);
- function ground(x,z){
-  return [vx+x*spanX/z,vy+h*1.40/z]
- }
- function stripe(x,z,length,thickness,paint){
-  const back=z+length;
-  if(back<2.44||z>48)return;
-  z=Math.max(2.44,z);
-  c.beginPath();c.moveTo(...ground(x,z));c.lineTo(...ground(x+thickness,z));c.lineTo(...ground(x+thickness,back));c.lineTo(...ground(x,back));c.closePath();c.fillStyle=paint;c.fill()
- }
- function glint(x,y,rx,ry,colour){
-  c.drawImage(glowTexture(colour),x-rx,y-ry,2*rx,2*ry)
- }
- for(let j=0;j<19;j++){
-  const z=j*5.8-distance;
-  stripe(-1.56,z,2.35,.072,'rgba(252,233,208,.30)');
-  stripe(.94,z,2.35,.056,'rgba(252,233,208,.19)');
- }
- stripe(1.98,2.4,38,.054,'#ffaf454a');
- stripe(2.09,2.4,38,.026,'#ffaf4533');
- for(let j=11;j>=0;j--){
-  const z=j*8.2+2-distance;
-  if(z<2.3||z>52)continue;
-  for(const side of [-1,1]){
-   const [x,y]=ground(side===-1?-4:3,z);
-   if(x<-.15*w||x>w*1.14)continue;
-   const amp=h/z;
-   glint(x,y+amp*.49,amp*.27,amp*1.38,'rgba(255,123,34,.25)');
-   glint(x,y+amp*.47,amp*.05,amp*.91,'rgba(255,198,88,.32)');
-   glint(x,vy-amp*.72,amp*.38,amp*.36,'rgba(255,135,43,.27)');
-   glint(x,vy-amp*.72,amp*.09,amp*.085,'rgba(255,237,183,.76)')
-  }
- }
-}
-let mapIndex=-1,lastScene=-1;
+let lastRoute=-1,lastScene=-1,previousTravel=-1,previousFade=-1;
 function paintApproach(t){
- const ease=reduced.matches,z=ease?+(t>.29):smooth(.24,.333,t);
- atlas.style.opacity=1-z;atlas.style.visibility=z===1?'hidden':'visible';
- drive.style.opacity=z;drive.style.visibility=z===0?'hidden':'visible';
+ const still=reduced.matches,z=still?+(t>.3):smooth(.267,.35,t);
+ if(z!==previousFade){
+  atlas.style.opacity=1-z;atlas.style.visibility=z===1?'hidden':'visible';
+  drive.style.visibility=z===0?'hidden':'visible';
+  drive.style.opacity=z>0?1:0;
+  previousFade=z
+ }
  if(z<1){
-  const step=ease?1:smooth(.107,.28,t);
-  const i=Math.round(step*220);
-  if(mapIndex!==i){
-   driver.setAttribute('transform',trackMotion[i]);
-   way.style.strokeDashoffset=(1-i/220)*bay.length;mapIndex=i
-  }
-  chart.style.transform='translate3d('+(-50-14.78*z)+'%,'+(-50-17.14*z)+'%,0) scale('+(1+1.13*z*z)+')';
+  const f=still?1:clamp((t-.131)/.161);
+  // Gently ease the two ends without a burst of speed in the middle.
+  const step=.64*f+.36*smooth(0,1,f);
+  if(step!==lastRoute){paintRoute(step);lastRoute=step}
  }
  if(z>0){
-  const driveTime=clamp((t-.276)/.681);
-  const travel=ease?.55:1-Math.pow(1-driveTime,1.56);
+  const travel=still?.5:smooth(.36,.96,t);
   if(travel!==previousTravel){
-   sky.style.transform='translate3d('+(-2.7+travel*5.9)+'%,0,0) scale('+(1.12+.2*travel)+')';
-   streetView(travel);previousTravel=travel
+   sky.style.transform='scale('+(1.03+.09*travel)+')';
+   previousTravel=travel
   }
  }
- art.style.opacity=smooth(.284,.352,t);
+ art.style.opacity=smooth(.327,.37,t);
  reflection.style.opacity=smooth(.904,.944,t)
 }
 // Nine sheets, prioritised by the current scroll position. Keep the decoded
@@ -211,7 +178,7 @@ function animation(t){
  const next=Math.round(last*clamp((scene-.32)/(bodyStart-.32)));
  if(next!==wanted){dir=next>wanted?1:-1;wanted=next;paint();pump()}
 
- const step=scene<.375?0:scene<.917?1:2;
+ const step=scene<.355?0:scene<.917?1:2;
  const [heading,description]=rideSteps[step];
  if(title.textContent!==heading){
    title.textContent=heading;
@@ -219,7 +186,8 @@ function animation(t){
    title.style.color=step===2?'#ff773d':'';
    if(!reduced.matches&&story.animate)story.animate([{opacity:.45},{opacity:1}],{duration:210,easing:'ease-out'});
  }
- if(scene<.275){bodyShell.style.visibility='hidden';return}
+ art.classList.toggle('building',scene>.586&&scene<.91);
+ if(scene<.29){bodyShell.style.visibility='hidden';return}
  const full=smooth(.864,.905,scene);
  const spread=smooth(.535,.72,scene)*(1-smooth(.765,.93,scene));
  bodyShell.style.visibility=scene>.61?'visible':'hidden';
@@ -246,19 +214,37 @@ function setTheme(next){
 }
 const assembly=one('.assembly'),shotWrap=one('.shots');
 let prevDark=null,prevHidden=null,prevVal=-1,prevOut=-1,lastY=-1,lastGallery=-1;
-function render(y){
- if(y===lastY)return;
+// Smooth only the pinned artwork. The page itself always uses native scroll.
+let displayY=0,lastTick=0,instant=true;
+function update(now=performance.now()){
+ queued=false;
+ const y=window.scrollY;
+ const target=clamp(y,0,span);
+ const dt=clamp(now-lastTick,1,34);
+ const old=displayY;
+ if(instant||lastY===-1||reduced.matches||y>span+viewHeight*.15||document.hidden){
+  displayY=target
+ }else{
+  const delta=target-displayY;
+  const time=target>span*.96||target===0?48:140;
+  displayY+=delta*(1-Math.exp(-dt/time));
+  if(Math.abs(displayY-target)<.65)displayY=target;
+ }
+ instant=false;
+ lastTick=now;
+ if(displayY!==target)schedule();
+ if(y===lastY&&old===displayY)return;
  lastY=y;
- const t=clamp(y/span),out=smooth(0,.13,t),dark=out>.102;
+ const t=displayY/span,out=smooth(.004,.131,t),dark=out>.59;
  if(y>2&&!started)activate();
  if(y<rideTop){
   if(out!==prevOut){
    intro.style.visibility=out>=1?'hidden':'visible';
-   if(out<1){
-    intro.style.transform='translate3d(0,'+(-100*out)+'%,0)';
-    ink.style.transform='translate3d(0,'+(12*out)+'%,0)';
-    sideSprings.forEach((e,k)=>{e.style.transform='translateX('+((k?1:-1)*18*out)+'%) rotate('+((k?-1:1)*18*out)+'deg)'})
-   }
+   intro.style.opacity=1-smooth(.05,.85,out);
+   assembly.style.opacity=smooth(.32,.98,out);
+   story.style.opacity=smooth(.76,1,out);
+   ctrl.style.opacity=1-smooth(.34,.59,out)+smooth(.59,.89,out);
+   if(out<1&&!reduced.matches)ink.style.transform='translate3d(0,'+(-4*out)+'%,0) scale('+(1+.047*out)+')';
    prevOut=out
   }
   if(prevDark!==dark){
@@ -271,8 +257,8 @@ function render(y){
   const val=Math.round(clamp((t-start)/(finish-start))*1000);
   if(val!==prevVal){
    progress.value=val;
-   const p=trackPoints[Math.round(val/2)];
-   rider.style.left=p.x/3.6+'%';rider.style.top=p.y+'px';
+   const p=trackPoints[val];
+   rider.style.transform='translate3d(calc('+p.x/3.6+'cqw - 50%),calc('+p.y+'px - 50%),0)';
    driven.style.strokeDashoffset=1-val/1000;
    progress.setAttribute('aria-valuetext',val<200?'Leaving Cardiff Central':val<955?'On the way':'At your pick-up');
    prevVal=val
@@ -282,20 +268,10 @@ function render(y){
  if(y>=rideTop-viewHeight*1.1&&y<=appTop+viewHeight)cinema(y);
  setTheme(y>=appTop-headHeight*.53?'app':y>=rideTop-viewHeight*.28?'ride':out>=.91?'journey':'intro');
 }
-// Inertial scroll smoothing: ease the rendered position toward the real scroll
-// position every frame so wheel/trackpad steps flow smoothly instead of jumping.
-let targetY=scrollY,smoothY=targetY,ticking=false;
-const EASE=0.11;
-function frame(){
- const diff=targetY-smoothY;
- if(reduced.matches||Math.abs(diff)<0.5){smoothY=targetY;ticking=false;render(smoothY);return}
- smoothY+=diff*EASE;
- render(smoothY);
- requestAnimationFrame(frame)
-}
-function schedule(){targetY=scrollY;if(!ticking){ticking=true;requestAnimationFrame(frame)}}
+function schedule(){if(queued)return;queued=true;requestAnimationFrame(update)}
 function go(position,soft=false){
- window.scrollTo({top:Math.max(0,position),behavior:soft&&!reduced.matches?'smooth':'instant'})
+ instant=!soft;
+ window.scrollTo({top:Math.max(0,position),behavior:soft&&!reduced.matches?'smooth':'instant'});schedule()
 }
 progress.addEventListener('input',()=>{go((start+(finish-start)*Number(progress.value)/1000)*span)});
 many('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{

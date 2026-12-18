@@ -37,8 +37,8 @@ nav a.active::after,nav a:hover::after{transform:scaleX(1)}
 .stage{height:var(--v);width:100%;position:sticky;top:0;overflow:hidden;isolation:isolate}
 #journey{position:absolute;top:62svh}
 .intro,.heroInk,.assembly,.drive,.atlas{position:absolute;inset:0}
-.intro{z-index:3;overflow:hidden;background:radial-gradient(ellipse 65% 32% at 50% 67%,#49403b69,transparent 95%),linear-gradient(#0a0a0a 45%,#202020 73%,#121212 100%);will-change:transform}
-.heroInk{height:var(--v)}
+.intro{z-index:3;overflow:hidden;background:radial-gradient(ellipse 65% 32% at 50% 67%,#49403b69,transparent 95%),linear-gradient(#0a0a0a 45%,#202020 73%,#121212 100%);will-change:opacity}
+.heroInk{height:var(--v);transform-origin:50% 60%}
 h1{position:absolute;left:var(--side);width:calc(100% - 2 * var(--side));top:clamp(90px,15%,210px);height:min(26.7%,17.3vw);transform-origin:50% 0}
 h1 img{width:100%;height:100%;object-fit:fill}
 h1 .narrow{display:none}
@@ -48,7 +48,7 @@ h1 .narrow{display:none}
 .shade{top:78%;left:-7%;width:115%;height:28%;background:radial-gradient(ellipse closest-side,#030303f0,#030303ba 44%,#06040299 70%,transparent);transform:rotate(-2deg);filter:blur(6px);mix-blend-mode:multiply}
 .shade:before{inset:46% 8% 3% 7%;background:radial-gradient(ellipse closest-side at 46% 52%,#14110eef 10%,transparent 68%),radial-gradient(ellipse 15% 22% at 16% 22%,#1b120199,transparent)}
 .shade:after{right:8%;width:33%;height:52%;top:23%;background:radial-gradient(ellipse closest-side,#150900d9,transparent)}
-.coil{position:absolute;width:48vw;top:59%;pointer-events:none;will-change:transform}
+.coil{position:absolute;width:48vw;top:59%;pointer-events:none}
 .coil img{width:100%;display:block}
 .coil.l{left:-20%;transform:translateY(-50%) rotate(22deg)}
 .coil.r{right:-15%;top:54%;transform:translateY(-50%) rotate(-19deg) scaleY(-1)}
@@ -206,12 +206,12 @@ footer>a:last-child{justify-self:end}
 .region span{color:var(--paper)}
 .scrub{grid-column:1/3;width:min(50vw,570px);position:relative;align-self:center}
 .stops{display:flex;justify-content:space-between;letter-spacing:-.01em;color:var(--paper);font-size:.875rem}
-.itinerary{position:relative;height:44px;margin:0 8px;color:#ffffff44}
+.itinerary{container-type:inline-size;position:relative;height:44px;margin:0 8px;color:#ffffff44}
 .itinerary svg{width:100%;height:44px}
 .driven{color:var(--orange);stroke-dasharray:1;stroke-dashoffset:1}
 .itinerary i{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%);border:2px solid var(--paper);background:var(--black);border-radius:50%;top:30px;left:0}
 .itinerary .to{left:100%;top:26px;border-radius:3px}
-.itinerary .rider{width:14px;height:14px;background:var(--orange);border:2px solid white;box-shadow:0 0 0 6px #ff642629,0 0 17px #ff64268f}
+.itinerary .rider{top:0;left:0;width:14px;height:14px;background:var(--orange);border:2px solid white;box-shadow:0 0 0 6px #ff642629,0 0 17px #ff64268f}
 .itinerary input{position:absolute;inset:0 -8px;width:calc(100% + 16px);height:100%;margin:0;opacity:0;cursor:ew-resize}
 .itinerary:has(input:focus-visible){outline:2px solid white;outline-offset:3px}
 .near{left:33.8%;top:51%}.far{left:4.7%;top:50%}
@@ -325,27 +325,25 @@ footer>a:last-child{justify-self:end}
 .skyline{position:absolute;height:100%;width:100%;object-fit:cover;object-position:63% 45%;transform-origin:65% 45%;opacity:.84}
 .soften{position:absolute;inset:0;background:linear-gradient(#0a0a0a 0%,#090909ee 14%,#090909cc 24%,#07060542 40%,#0001 63%,#0909093b 76%,#070707f5 97%),radial-gradient(ellipse 78% 92% at 50% 53%,transparent 36%,#0008 95%)}
 
-#street{position:absolute;inset:28% 0 0;width:100%;height:72%;pointer-events:none}
+
 .atlas{display:grid;place-items:center;background:#0a0a0a}
 .atlas:after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0a0a 1%,#0a0a0ae0 20%,transparent 38%,transparent 68%,#0a0a0ad9 87%,#0a0a0a 99%),radial-gradient(ellipse 65% 66% at center,transparent 20%,#090909be 93%)}
-#chart{aspect-ratio:460/420;will-change:transform;position:absolute;top:55%;left:50%;width:min(108vw,74svh);height:auto;transform-origin:64.78% 67.14%}
+#chart{aspect-ratio:460/420;transform:translate3d(-50%,-50%,0);position:absolute;top:55%;left:50%;width:min(108vw,74svh);height:auto;transform-origin:64.78% 67.14%}
 #chart img{position:absolute;left:-75%;top:-10%;width:250%;height:150%;max-width:none}
-#chart svg{position:absolute;inset:0;width:100%;height:100%}
-#bayRoute{color:#ff6826}
+#chart svg{position:absolute;width:0;height:0;visibility:hidden}
+#driverPath{position:absolute;left:21.73913%;top:14.285714%;width:50%;height:57.142857%;transform:translateZ(0)}
 .part img{position:absolute;max-width:none}
 .atlas,.drive{contain:strict}
 .atlas,.skyline,.assemblyArt{backface-visibility:hidden}
 .skyline,.assemblyArt{will-change:transform}
-.assemblyArt .part{will-change:transform,opacity}
+.assemblyArt.building .part{will-change:transform,opacity}
 #parts{transform:translateZ(0)}
 @media (max-width:820px){
  .selectShots{backdrop-filter:none;background:#151515f0}
  .shade{filter:none;mix-blend-mode:normal}
 }
 
-.ping{animation:pulseMarker 2.45s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulseMarker{50%{transform:scale(1.35);opacity:.08}}
-.wetLight{position:absolute;top:87%;left:5%;width:87%;height:34%;transform:skewX(-13deg);opacity:0;background:radial-gradient(ellipse 27% 73% at 28% 0,#ffcf4836,transparent),radial-gradient(ellipse 8% 94% at 33% 0,#fff9dd84,transparent),radial-gradient(ellipse 6% 66% at 7% 6%,#fff9dd88,transparent),radial-gradient(ellipse 16% 100% at 79% 0,#ffc31947,transparent);filter:none}
+.wetLight{position:absolute;mask-image:linear-gradient(transparent,#000 30%);-webkit-mask-image:linear-gradient(transparent,#000 30%);top:87%;left:5%;width:87%;height:34%;transform:skewX(-13deg);opacity:0;background:radial-gradient(ellipse 27% 73% at 28% 0,#ffcf4836,transparent),radial-gradient(ellipse 8% 94% at 33% 0,#fff9dd84,transparent),radial-gradient(ellipse 6% 66% at 7% 6%,#fff9dd88,transparent),radial-gradient(ellipse 16% 100% at 79% 0,#ffc31947,transparent);filter:none}
 .assemblyArt .contact{inset:77% 1% 2% 2%;transform:rotate(-2deg);background:radial-gradient(ellipse closest-side,#030303,#000d 68%,transparent)}
 .assemblyArt .part{background:none}
 
@@ -357,6 +355,7 @@ footer>a:last-child{justify-self:end}
  .skyline{object-position:62% 45%}
  .soften{background:linear-gradient(#090909 2%,#090909ed 18%,#090909c9 30%,#0002 47%,#0001 64%,#0909096b 77%,#090909f5 96%)}
  .atlas:after{background:linear-gradient(#090909 5%,#090909d9 25%,transparent 40%,transparent 65%,#090909ef 91%)}
+ #chart img{left:-10%;width:120%;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
  #chart{top:54%;width:min(111vw,72svh)}
  #phase{font-size:min(8.8vw,6.4svh)}
  .rideStory{top:clamp(94px,calc(32svh - 25vw),22svh)}

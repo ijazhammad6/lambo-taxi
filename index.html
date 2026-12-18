@@ -8,10 +8,11 @@
 <title>Lambo Taxi • Cardiff &amp; South Wales</title>
 <link rel="icon" href="media/mark.svg">
 <link rel="preload" as="image" href="media/amber.webp" fetchpriority="high">
-<link rel="preload" as="image" href="media/streets.webp">
+<link rel="preload" as="image" href="media/streets-narrow.webp" media="(max-aspect-ratio:4/5)">
+<link rel="preload" as="image" href="media/streets.webp" media="(aspect-ratio > 4/5)">
 <link rel="preload" as="font" href="fonts/bold.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script defer src="motion.js"></script>
+<link rel="stylesheet" href="style.css?v=7">
+<script defer src="motion.js?v=7"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -35,17 +36,14 @@
    <div class="drive" aria-hidden="true">
     <img decoding="async" class="skyline" src="media/bay-night.webp" alt="">
 
-    <canvas id="street"></canvas>
+
     <div class="soften"></div>
    </div>
    <div class="atlas" aria-hidden="true">
-    <div id="chart"><img alt="" src="media/streets.webp"><svg viewBox="0 0 460 420" xmlns="http://www.w3.org/2000/svg">
+    <div id="chart"><picture><source media="(max-aspect-ratio:4/5)" srcset="media/streets-narrow.webp"><img alt="" fetchpriority="high" src="media/streets.webp"></picture><svg viewBox="0 0 460 420" xmlns="http://www.w3.org/2000/svg">
      <path id="bayRoute" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M126 98L213 88Q221 87 224 93L232 110Q235 115 230 122L215 145Q212 151 216 156L276 234Q280 239 276 242L261 256Q257 260 264 263L298 282"/>
 
-     <circle cx="126" cy="98" r="6" stroke="#ff6426" stroke-width="3" fill="#141414"/>
-     <g transform="translate(298 282)"><circle class="ping" fill="#ff6426" r="20" opacity=".2"/><circle r="7" fill="#ff6426" stroke="white" stroke-width="3"/></g>
-     <g id="driverMarker"><circle r="14" stroke="#fff" fill="#101010" stroke-width="1.8"/><path d="M0 -10L8 8 0 5 -8 8Z" fill="#ff762e"/></g>
-    </svg></div>
+    </svg><canvas id="driverPath" width="460" height="480"></canvas></div>
    </div>
 
    <div class="rideStory"><h2 id="phase">It starts with a tap.</h2><p id="detail">Your destination. Your fixed fare.</p></div>
