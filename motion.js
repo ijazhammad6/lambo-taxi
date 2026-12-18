@@ -285,7 +285,7 @@ function render(y){
 // Inertial scroll smoothing: ease the rendered position toward the real scroll
 // position every frame so wheel/trackpad steps flow smoothly instead of jumping.
 let targetY=scrollY,smoothY=targetY,ticking=false;
-const EASE=0.16;
+const EASE=0.11;
 function frame(){
  const diff=targetY-smoothY;
  if(reduced.matches||Math.abs(diff)<0.5){smoothY=targetY;ticking=false;render(smoothY);return}
