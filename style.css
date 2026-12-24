@@ -439,3 +439,12 @@ a,button,select,input{touch-action:manipulation}
 .atlas,.drive,.wetLight,.complete,.shots picture,.rideStory,#parts{will-change:opacity}
 .itinerary .rider{will-change:transform}
 .selectShots{backdrop-filter:none;background:#151515f0}
+
+/* ===== Service words rolling behind the car ===== */
+.reel{--word:min(25svh,16.5vw);position:absolute;z-index:0;left:0;right:0;top:calc(var(--header) + 6.6svh);height:var(--word);overflow:hidden;contain:strict;pointer-events:none}
+#reel{will-change:transform;transform:translate3d(0,17%,0)}
+#reel div{height:var(--word);display:grid;place-items:center}
+#reel img{height:calc(var(--word)*.88);width:auto}
+.rideStory.lead #phase{font-size:clamp(1.15rem,3.3svh,2rem);letter-spacing:-.03em}
+@media(max-aspect-ratio:4/5){.reel{--word:min(22vw,20svh);top:calc(clamp(94px,calc(32svh - 25vw),22svh) + 2.3rem)}}
+@media(max-height:600px) and (min-aspect-ratio:4/5){.reel{top:calc(var(--header) + 8svh)}}

@@ -51,6 +51,7 @@
    <p class="note">No app? Fill this in and we’ll ring you to confirm.</p>
    <form id="bookingForm" novalidate>
     <fieldset><legend>Your trip</legend>
+    <div class="field"><label for="occasion">Occasion</label><select id="occasion" name="occasion"><option value="">Something else</option><option value="weddings">Weddings &amp; Engagements</option><option value="proms">Proms &amp; Graduations</option><option value="airport">Luxury Airport Transfers</option><option value="birthdays">Birthday &amp; Anniversary Celebrations</option><option value="shoots">Music Videos &amp; Photoshoots</option><option value="corporate">Corporate &amp; Executive Travel</option><option value="events">Sporting Events &amp; Concerts</option><option value="vip-days">VIP Days Out</option><option value="surprises">Surprise Experiences</option><option value="hourly">Hourly Chauffeur Hire</option><option value="local">Local Taxi Rides</option></select></div>
     <div class="field"><label for="pickup">Pickup address</label><input id="pickup" name="pickup" required autocomplete="off" placeholder="House number, street, postcode…"><p class="err" id="pickup-err"></p></div>
     <div class="field"><label for="dropoff">Destination</label><input id="dropoff" name="dropoff" required autocomplete="off" placeholder="Address or place name…"><p class="err" id="dropoff-err"></p></div>
     <div class="row">
@@ -88,6 +89,9 @@
  var pad=function(n){return (n<10?'0':'')+n};
  var today=function(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
  el('date').min=today();
+ // Arriving from a service on the homepage: choose that occasion.
+ var chosen=new URLSearchParams(location.search).get('for');
+ if(chosen&&Array.prototype.some.call(el('occasion').options,function(o){return o.value===chosen}))el('occasion').value=chosen;
  // Each check returns a message that says how to fix it, or '' when the field is fine.
  var checks={
   pickup:function(){return v('pickup')?'':'Enter the address we should pick you up from.'},
@@ -126,7 +130,7 @@
   var bad=Object.keys(checks).filter(function(n){return !show(n)});
   if(bad.length){result.textContent='';el(bad[0]).focus();return}
   if(BOOKING_EMAIL.indexOf('@')<0){message('Online requests aren’t open yet','Your request hasn’t been sent. Please book in the app for now.');result.focus();return}
-  var body='New booking request (Supercar Taxi)\n\nName: '+v('name')+'\nPhone: '+v('phone')+'\nPickup: '+v('pickup')+'\nDestination: '+v('dropoff')+'\nDate/time: '+v('date')+' at '+v('time')+'\nPassengers: '+v('pax')+'\nClass: '+v('cls')+'\nNotes: '+(v('notes')||'none');
+  var body='New booking request (Supercar Taxi)\n\nName: '+v('name')+'\nPhone: '+v('phone')+'\nOccasion: '+el('occasion').selectedOptions[0].text+'\nPickup: '+v('pickup')+'\nDestination: '+v('dropoff')+'\nDate/time: '+v('date')+' at '+v('time')+'\nPassengers: '+v('pax')+'\nClass: '+v('cls')+'\nNotes: '+(v('notes')||'none');
   location.href='mailto:'+BOOKING_EMAIL+'?subject='+encodeURIComponent('Booking request: '+v('name')+', '+v('date')+' '+v('time'))+'&body='+encodeURIComponent(body);
   message('One step left: press send in your email app','We’ll ring you to confirm once your email arrives. Your ride isn’t booked until we do. If no email opened, copy your request and email it to '+BOOKING_EMAIL+'.',body);
   result.focus();

@@ -10,7 +10,7 @@ const progress=one('#progress'),road=one('#road'),driven=one('.driven'),rider=on
 const scrub=one('.scrub'),region=one('.region'),scrollHint=one('.scroll');
 const title=one('#phase'),art=one('.assemblyArt'),canvas=one('#parts'),ctx=canvas.getContext('2d',{alpha:true});
 const bodyShell=one('.bodyShell'),panelBox=one('.panels'),beams=many('.beam');let completed=one('.complete');
-const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Anticipation builds.","Watch your ride approach in real time."],["Your ride has arrived.","Cardiff Bay · Your driver is outside."]];
+const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Your ride for",""],["Your ride has arrived.","Cardiff Bay · Your driver is outside."]];
 const nav=many('nav a'),ride=one('#ride'),app=one('#app'),shots=many('.shots picture'),buttons=many('.selectShots button');
 const meta=one('meta[name="theme-color"]');
 let span,rideTop,appTop,mode='',queued=false;
@@ -177,6 +177,17 @@ function activate(){
 if(!navigator.connection?.saveData&&!reduced.matches){
  if(document.readyState==='complete')activate();else window.addEventListener('load',activate,{once:true})
 }
+// Giant service words roll past behind the car while it is built. One strip, moved
+// only by transform, so the browser never repaints the lettering.
+const reel=one('#reel'),reelCount=reel.children.length,reelFrom=.352,reelTo=.904;let lastReel=null;
+function roll(scene){
+ const u=(scene-reelFrom)/(reelTo-reelFrom)*reelCount;
+ let k=-1+smooth(reelFrom-.012,reelFrom+.026,scene)+smooth(reelTo-.02,reelTo+.012,scene);
+ for(let i=1;i<reelCount;i++)k+=smooth(i-.2,i+.2,u);
+ if(reduced.matches)k=Math.round(k);
+ if(k===lastReel)return;lastReel=k;
+ reel.style.transform='translate3d(0,'+(-100*k/reelCount)+'%,0)'
+}
 function animation(t){
  const scene=reduced.matches?(t>.93?1:Math.round(t*15)/15):t;
  paintApproach(scene);
@@ -191,6 +202,8 @@ function animation(t){
    title.style.color=step===2?'#ec2b24':'';
    if(!reduced.matches&&story.animate)story.animate([{opacity:.45},{opacity:1}],{duration:210,easing:'ease-out'});
  }
+ story.classList.toggle('lead',step===1);
+ roll(scene);
  art.classList.toggle('building',scene>.586&&scene<.91);
  if(scene<.29){bodyShell.style.visibility='hidden';return}
  const full=smooth(.864,.905,scene);
