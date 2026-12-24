@@ -54,15 +54,15 @@ function paintRoute(f){
  c.clearRect(100,60,230,240);
  if(f>0){
   c.setLineDash([bay.length*f,bay.length+1]);
-  c.lineWidth=4;c.strokeStyle='#ff6826';c.stroke(routePath);c.setLineDash([]);
+  c.lineWidth=4;c.strokeStyle='#ec2b24';c.stroke(routePath);c.setLineDash([]);
  }
- marker(126,98,6,'#141414','#ff6426',3);
- marker(298,282,20,'#ff642633');marker(298,282,7,'#ff6426','#fff',3);
+ marker(126,98,6,'#141414','#ec2b24',3);
+ marker(298,282,20,'#ec2b2433');marker(298,282,7,'#ec2b24','#fff',3);
  c.save();
  c.translate(p.x+(q.x-p.x)*frac,p.y+(q.y-p.y)*frac);
  marker(0,0,14,'#101010','#fff',1.8);
  c.rotate(Math.atan2(b.y-a.y,b.x-a.x)+Math.PI/2);
- c.fillStyle='#ff762e';c.fill(arrowPath);c.restore()
+ c.fillStyle='#ec2b24';c.fill(arrowPath);c.restore()
 }
 let lastRoute=-1,lastScene=-1,previousTravel=-1,previousFade=-1;
 function paintApproach(t){
@@ -183,7 +183,7 @@ function animation(t){
  if(title.textContent!==heading){
    title.textContent=heading;
    detail.textContent=description;
-   title.style.color=step===2?'#ff773d':'';
+   title.style.color=step===2?'#ec2b24':'';
    if(!reduced.matches&&story.animate)story.animate([{opacity:.45},{opacity:1}],{duration:210,easing:'ease-out'});
  }
  art.classList.toggle('building',scene>.586&&scene<.91);
@@ -283,7 +283,7 @@ many('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
  if(a.classList.contains('skip')){node.tabIndex=-1;node.focus({preventScroll:true})}
 }));
 const captions=[
- ['Cardiff Bay','Beyond','<em>ordinary.</em>','We vet every car and driver before they join Lambo Taxi.'],
+ ['Cardiff Bay','Beyond','<em>ordinary.</em>','We vet every car and driver before they join Supercar Taxi.'],
  ['Inside the Urus','Step','<em>inside.</em>','Close the door on the city. Settle into quilted leather, finished with yellow stitching.'],
  ['Cardiff Castle','Make an','<em>entrance.</em>','Some nights deserve a better arrival.']
 ];
@@ -300,7 +300,7 @@ function selectShot(i){
  one('#district').textContent=locationName;
  one('.ridecopy h2').innerHTML=a+'<br>'+b;
  one('.ridecopy p:last-child').textContent=desc;
- if(!reduced.matches)one('.ridecopy').animate([{opacity:.2,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:320,easing:'ease-out'})
+ if(!reduced.matches)one('.ridecopy').animate([{opacity:.2,translate:'0 6px',filter:'blur(3px)'},{opacity:1,translate:'0 0',filter:'blur(0)'}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})
 }
 function cinema(y){
  const t=clamp((y-rideTop)/gallerySpan)
@@ -380,7 +380,7 @@ many('[data-platform]').forEach(tag=>{
  if(u.protocol!=='https:'||u.hostname!==(id==='ios'?'apps.apple.com':'play.google.com'))return;
  const a=document.createElement('a');a.href=u.href;a.rel='noopener';a.innerHTML=tag.innerHTML;tag.replaceWith(a);ready.push(id)
 });
-if(ready.length){ one('#availability').textContent=ready.length===2?'Download Lambo Taxi':(ready[0]==='ios'?'Available on iOS. Android coming soon.':'Available on Android. iOS coming soon.');many('[data-platform]').forEach(el=>el.hidden=true)}
+if(ready.length){ one('#availability').textContent=ready.length===2?'Download Supercar Taxi':(ready[0]==='ios'?'Available on iOS. Android coming soon.':'Available on Android. iOS coming soon.');many('[data-platform]').forEach(el=>el.hidden=true)}
 if('IntersectionObserver' in window)new IntersectionObserver(entries=>{app.classList.toggle('on',entries[0].isIntersecting)}).observe(app);
 reduced.addEventListener('change',dimensions);
 // Ignore iOS toolbar changes that leave the small viewport unchanged.
