@@ -448,3 +448,6 @@ a,button,select,input{touch-action:manipulation}
 .rideStory.lead #phase{font-size:clamp(1.15rem,3.3svh,2rem);letter-spacing:-.03em}
 @media(max-aspect-ratio:4/5){.reel{--word:min(22vw,20svh);top:calc(clamp(94px,calc(32svh - 25vw),22svh) + 2.3rem)}}
 @media(max-height:600px) and (min-aspect-ratio:4/5){.reel{top:calc(var(--header) + 8svh)}}
+
+/* The shield signs off the page from the footer */
+footer .seal img{height:clamp(96px,8vw,124px);width:auto}
