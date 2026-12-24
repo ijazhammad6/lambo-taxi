@@ -143,8 +143,8 @@ function loadSheet(k){
   decoded.set(k,image);
   const home=Math.floor(wanted/9);
   if(!drawScheduled){drawScheduled=true;requestAnimationFrame(paint)}
-  // Keep only the three nearby sheets and the single last pose.
-  if(decoded.size>4){
+  // Keep the nearby sheets, three of them ahead of the scroll, and the last pose.
+  if(decoded.size>6){
    let drop=-1,worst=-1;
    for(const n of decoded.keys()){
     if(n===home||n===8)continue;
@@ -157,15 +157,20 @@ function loadSheet(k){
 }
 function pump(){
  const k=Math.floor(wanted/9);
- for(const n of [k,k+dir,8,k-dir]){
+ for(const n of [k,k+dir,k+2*dir,k+3*dir,8,k-dir]){
   if(busy.size>=2)break;
   if(n<0||n>8||busy.has(n)||decoded.has(n)||bad.has(n))continue;
   loadSheet(n)
  }
 }
+// Unpack the large pictures while the page is quiet, so none is unpacked mid-scroll.
+function unpack(){
+ many('#chart img,.skyline,.complete,.part img,.shots img').forEach(img=>{img.loading='eager';img.decode?.().catch(()=>{})})
+}
 function activate(){
  if(started)return;
  started=true;
+ unpack();
  pump();
  for(const k of [8,2,3,4,5,6,7])bufferSheet(k)
 }
@@ -215,7 +220,7 @@ function setTheme(next){
 const assembly=one('.assembly'),shotWrap=one('.shots');
 let prevDark=null,prevHidden=null,prevVal=-1,prevOut=-1,lastY=-1,lastGallery=-1;
 // Smooth only the pinned artwork. The page itself always uses native scroll.
-let displayY=0,lastTick=0,instant=true;
+let displayY=0,galleryY=0,lastTick=0,instant=true;
 function update(now=performance.now()){
  queued=false;
  const y=window.scrollY;
@@ -230,10 +235,16 @@ function update(now=performance.now()){
   displayY+=delta*(1-Math.exp(-dt/time));
   if(Math.abs(displayY-target)<.65)displayY=target;
  }
+ const oldGallery=galleryY,inGallery=y>rideTop-viewHeight*.5&&y<appTop;
+ if(instant||lastY===-1||reduced.matches||!inGallery||document.hidden)galleryY=y;
+ else{
+  galleryY+=(y-galleryY)*(1-Math.exp(-dt/120));
+  if(Math.abs(galleryY-y)<.65)galleryY=y;
+ }
  instant=false;
  lastTick=now;
- if(displayY!==target)schedule();
- if(y===lastY&&old===displayY)return;
+ if(displayY!==target||galleryY!==y)schedule();
+ if(y===lastY&&old===displayY&&oldGallery===galleryY)return;
  lastY=y;
  const t=displayY/span,out=smooth(.004,.131,t),dark=out>.59;
  if(y>2&&!started)activate();
@@ -265,7 +276,7 @@ function update(now=performance.now()){
   }
   if(t!==lastScene){animation(t);lastScene=t}
  }
- if(y>=rideTop-viewHeight*1.1&&y<=appTop+viewHeight)cinema(y);
+ if(y>=rideTop-viewHeight*1.1&&y<=appTop+viewHeight)cinema(galleryY);
  setTheme(y>=appTop-headHeight*.53?'app':y>=rideTop-viewHeight*.28?'ride':out>=.91?'journey':'intro');
 }
 function schedule(){if(queued)return;queued=true;requestAnimationFrame(update)}
@@ -300,7 +311,7 @@ function selectShot(i){
  one('#district').textContent=locationName;
  one('.ridecopy h2').innerHTML=a+'<br>'+b;
  one('.ridecopy p:last-child').textContent=desc;
- if(!reduced.matches)one('.ridecopy').animate([{opacity:.2,translate:'0 6px',filter:'blur(3px)'},{opacity:1,translate:'0 0',filter:'blur(0)'}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})
+ if(!reduced.matches)one('.ridecopy').animate([{opacity:.2,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:320,easing:'ease-out'})
 }
 function cinema(y){
  const t=clamp((y-rideTop)/gallerySpan)

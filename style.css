@@ -431,3 +431,11 @@ a,button,select,input{touch-action:manipulation}
 @media(max-width:820px){.hcta .bookBtn,.hcta .get{min-height:44px}footer .flinks a{display:inline-flex;align-items:center;min-height:44px}footer .identity{min-height:44px}}
 .coil img{height:auto}
 .device{transition:transform .4s var(--ease-out)}
+
+/* ===== Scroll smoothness: do not remove =====
+   Everything motion.js moves or fades keeps its own finished layer, so scrolling
+   slides layers instead of repainting the title, car and photos on every frame. */
+.heroInk,.shots picture img,.part{will-change:transform}
+.atlas,.drive,.wetLight,.complete,.shots picture,.rideStory,#parts{will-change:opacity}
+.itinerary .rider{will-change:transform}
+.selectShots{backdrop-filter:none;background:#151515f0}
