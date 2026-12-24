@@ -451,3 +451,18 @@ a,button,select,input{touch-action:manipulation}
 
 /* The shield signs off the page from the footer */
 footer .seal img{height:clamp(96px,8vw,124px);width:auto}
+/* Phone footer: one centred sign-off, no empty corner */
+.app{background:radial-gradient(ellipse at 77% 50%,#33191b 0%,#1a1213 40%,#0a0a0a 76%)}
+@media(max-width:820px){
+ footer{justify-items:center;text-align:center;row-gap:.5rem;padding:1.6rem var(--side) calc(1.6rem + env(safe-area-inset-bottom))}
+ footer .seal img{height:118px}
+ footer .flinks{justify-self:center;justify-content:center;margin-top:.5rem}
+ footer>span{color:#a9a9ac}
+ .app{padding-bottom:2.2rem}
+}
+/* The destination picker looks the same on iPhone, Android and computers */
+.places select{appearance:none;-webkit-appearance:none;margin:0;padding:0 1.5em 0 0;line-height:1.35;border-radius:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.500l5 5 5-5' fill='none' stroke='white' stroke-width='1.800' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .2em center/.7em}
+.places select:disabled{background-image:none}
+.places span{line-height:1.35}
+.places:before{top:.43em}
+.places:after{top:auto;bottom:.98em}
