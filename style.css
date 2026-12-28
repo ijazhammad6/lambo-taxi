@@ -479,3 +479,11 @@ footer .seal img{height:clamp(96px,8vw,124px);width:auto}
 @media(max-width:820px){.occasions{grid-template-columns:1fr;padding:3rem var(--side) 2.4rem}}
 footer .indie{grid-column:1/-1;margin:.6rem 0 0;font-size:.8rem;font-weight:400;letter-spacing:0;color:#a9a6ae;text-align:center}
 @media(max-width:820px){footer .indie{order:4;text-align:inherit}}
+/* The phone plays its demo by itself. A soft finger press shows what is being tapped. */
+#tryRide{position:relative;overflow:hidden}
+#tryRide:after{content:"";position:absolute;left:50%;top:50%;width:2.7em;height:2.7em;margin:-1.35em;border-radius:50%;background:#fff;opacity:0;transform:scale(.4);pointer-events:none}
+#tryRide.tap{transform:scale(.96)}
+#tryRide.tap:after{opacity:.38;transform:scale(1);transition:opacity .14s ease,transform .3s var(--ease-out)}
+.demoNote{display:flex;align-items:center;gap:.35em;white-space:nowrap}
+#pauseDemo{min-height:44px;padding:0 .5em;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:.25em}
+#pauseDemo[hidden]{display:none}

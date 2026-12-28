@@ -354,49 +354,97 @@ ride.addEventListener('touchend',e=>{
  if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*2)seekShot((showing+(dx<0?1:2))%3);initial=null
 },{passive:true});
 selectShot(0);
-// A local, illustrative app journey. No account, dispatch or payment requests.
-const device=one('.device'),destination=one('#destination'),tryRide=one('#tryRide'),mapLine=one('#tripPath'),dot=one('#cabDot');
+// A local, illustrative app journey that plays by itself, like a video, while it is on screen.
+// No account, dispatch or payment requests. A tap skips to the next step. With reduced motion it waits for taps.
+const device=one('.device'),destination=one('#destination'),tryRide=one('#tryRide'),mapLine=one('#tripPath'),dot=one('#cabDot'),demoState=one('#demoState'),fareRow=one('.fare'),fareLabel=one('#fareLabel'),fareAmount=one('#fareAmount'),pauseDemo=one('#pauseDemo');
 const routes=[
- {trip:'M150 188L110 102 172 71 161 44',end:'161 44',fare:'£37.41'},
- {trip:'M150 188L110 102 75 119',end:'75 119',fare:'£30.04'}
+ {trip:'M150 188L110 102 172 71 161 44',end:'161 44',fare:'£37.41',mins:5},
+ {trip:'M150 188L110 102 75 119',end:'75 119',fare:'£30.04',mins:3}
 ];
 const approach='M276 126L225 149 150 188';
-let demoStep=0,trackFrame;
+const steps=[
+ {name:'Where to?',verb:'See your price',ms:2100},
+ {name:'Your full price',verb:'Book this ride',ms:2700},
+ {name:'Driver on the way',verb:'Tracking live',ms:4600},
+ {name:'Your ride is here',verb:'Start the ride',ms:2000},
+ {name:'On the way',verb:'Trip in progress',ms:5000},
+ {name:'You’ve arrived',verb:'Done',ms:2800}
+];
+let demoStep=0,trackFrame,demoTimer,began=0,played=0,seen=false,paused=false,choosing=false,lineLength=0;
+const driving=()=>demoStep===2||demoStep===4;
+function draw(t){
+ const p=mapLine.getPointAtLength(lineLength*t),next=mapLine.getPointAtLength(lineLength*t+2);
+ const angle=t===1?0:90+Math.atan2(next.y-p.y,next.x-p.x)*180/Math.PI;
+ dot.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+angle+')')
+}
+function setText(el,text){if(el.textContent!==text)el.textContent=text}
+function minutesLeft(frac){
+ const mins=Math.ceil((demoStep===2?4:routes[destination.selectedIndex].mins)*(1-frac));
+ setText(fareAmount,mins>0?mins+' min':'Now')
+}
+function hold(){
+ clearTimeout(demoTimer);cancelAnimationFrame(trackFrame);tryRide.classList.remove('tap');
+ if(began)played+=performance.now()-began;
+ began=0
+}
+function nextStep(){
+ if(demoStep===5)destination.selectedIndex=1-destination.selectedIndex;
+ demo((demoStep+1)%6)
+}
+function play(){
+ hold();
+ if(!seen||document.hidden||paused||choosing||(reduced.matches&&!driving()))return;
+ const length=steps[demoStep].ms;
+ began=performance.now();
+ if(driving()){
+  const start=began-played;
+  const move=now=>{
+   const frac=clamp((now-start)/length);
+   if(!reduced.matches)draw(smooth(0,1,frac));
+   minutesLeft(frac);
+   if(frac<1)trackFrame=requestAnimationFrame(move);else nextStep()
+  };
+  trackFrame=requestAnimationFrame(move)
+ }else demoTimer=setTimeout(()=>{
+  tryRide.classList.add('tap');
+  demoTimer=setTimeout(nextStep,380)
+ },Math.max(0,length-380-played))
+}
 function demo(n){
- demoStep=n;
- cancelAnimationFrame(trackFrame);
- const route=routes[destination.selectedIndex],pickup=n===2;
- const names=['Where to?','Your fixed fare','Driver on the way','Your ride is here','On the way','You’ve arrived'];
- const verbs=['See fixed fare','Preview booking','Skip to pick-up','Start demo ride','Skip to arrival','Try another journey'];
- const fees=['Sample journey','No surge pricing','Fixed fare','Fixed fare','Fixed fare','Demo payment'];
- device.classList.toggle('engaged',n>0);
- one('#demoState').textContent=names[n];
- one('#fareLabel').textContent=fees[n];
- one('#fareAmount').textContent=n?route.fare:'Urus';
- tryRide.textContent=verbs[n];
+ hold();demoStep=n;played=0;
+ const route=routes[destination.selectedIndex],step=steps[n],pickup=n===2;
+ device.classList.toggle('engaged',n>0||!reduced.matches);
+ setText(demoState,step.name);
+ setText(fareLabel,['Sample journey','No surge pricing','Arrives in','Full price','Arriving in','Total'][n]);
+ setText(tryRide,step.verb);
  destination.disabled=n>1;
  mapLine.setAttribute('d',pickup?approach:route.trip);
+ lineLength=mapLine.getTotalLength();
  one('#destDot').setAttribute('transform','translate('+(pickup?'150 188':route.end)+')');
- const length=mapLine.getTotalLength();
- function draw(t){
-  const p=mapLine.getPointAtLength(length*t),next=mapLine.getPointAtLength(length*t+2);
-  const angle=t===1?0:90+Math.atan2(next.y-p.y,next.x-p.x)*180/Math.PI;
-  dot.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+angle+')')
- }
+ if(driving())minutesLeft(0);else setText(fareAmount,n?route.fare:'Urus');
  draw(n===5?1:0);
- if(n===2||n===4){
-  const start=performance.now(),duration=reduced.matches?2300:5000;
-  function move(now){
-   const frac=clamp((now-start)/duration);
-   if(!reduced.matches)draw(smooth(0,1,frac));
-   if(frac<1)trackFrame=requestAnimationFrame(move);else demo(n+1)
-  }
-  trackFrame=requestAnimationFrame(move)
+ if(!reduced.matches&&seen&&demoState.animate){
+  [demoState,fareRow].forEach(el=>el.animate([{opacity:0,transform:'translateY(.35em)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.23,1,.32,1)'}));
+  if(n===1||n===2)mapLine.animate([{strokeDasharray:lineLength,strokeDashoffset:lineLength},{strokeDasharray:lineLength,strokeDashoffset:0}],{duration:900,easing:'ease-out'})
  }
+ play()
 }
-destination.addEventListener('change',()=>demo(demoStep));
-tryRide.addEventListener('click',()=>demo((demoStep+1)%6));
-demo(0);
+function setPaused(on){
+ paused=on;pauseDemo.textContent=on?'Play demo':'Pause demo';
+ // Read steps out only when somebody is stepping through, never on every loop.
+ demoState.setAttribute('aria-live',on||reduced.matches?'polite':'off')
+}
+destination.addEventListener('focus',()=>{choosing=true;play()});
+destination.addEventListener('blur',()=>{choosing=false;play()});
+destination.addEventListener('change',()=>{choosing=false;demo(1)});
+tryRide.addEventListener('click',()=>{setPaused(false);nextStep()});
+pauseDemo.addEventListener('click',()=>{setPaused(!paused);play()});
+document.addEventListener('visibilitychange',play);
+function motionChoice(){pauseDemo.hidden=reduced.matches;setPaused(false);demo(demoStep)}
+reduced.addEventListener('change',motionChoice);
+motionChoice();
+if('IntersectionObserver' in window)new IntersectionObserver(entries=>{seen=entries[entries.length-1].isIntersecting;play()},{threshold:.4}).observe(device);
+else{seen=true;play()}
 let ready=[];
 many('[data-platform]').forEach(tag=>{
  const id=tag.dataset.platform,url=storeLinks[id]; if(!url)return;

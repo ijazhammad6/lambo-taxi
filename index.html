@@ -18,8 +18,8 @@
 <link rel="preload" as="image" href="media/streets-narrow.webp" media="(max-aspect-ratio:4/5)">
 <link rel="preload" as="image" href="media/streets.webp" media="(aspect-ratio > 4/5)">
 <link rel="preload" as="font" href="fonts/bold.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=30">
-<script defer src="motion.js?v=30"></script>
+<link rel="stylesheet" href="style.css?v=31">
+<script defer src="motion.js?v=31"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -141,13 +141,13 @@
    </div>
    <div class="appCard">
     <img src="media/amber-small.webp" loading="lazy" alt="">
-    <div class="demoTitle" id="demoState" role="status">Where to?</div>
+    <div class="demoTitle" id="demoState" aria-live="off">Where to?</div>
     <div class="places"><span>Cardiff Bay</span><select id="destination" aria-label="Choose a demo destination"><option>Cardiff Castle</option><option>Cardiff Central</option></select></div>
     <div class="fare"><span id="fareLabel">Sample journey</span><strong id="fareAmount">Urus</strong></div>
-    <button id="tryRide" type="button">See fixed fare</button>
+    <button id="tryRide" type="button">See your price</button>
    </div>
   </div>
-  <p class="demoNote">Interactive demo · Sample fares only</p>
+  <p class="demoNote">Demo · Sample fares only <button id="pauseDemo" type="button">Pause demo</button></p>
  </div>
 </section>
 <section class="occasions" aria-labelledby="occasionsTitle">
