@@ -12,7 +12,7 @@ const title=one('#phase'),art=one('.assemblyArt'),canvas=one('#parts'),ctx=canva
 const bodyShell=one('.bodyShell'),panelBox=one('.panels'),beams=many('.beam');let completed=one('.complete');
 // Fetch the script font before the last headline needs it.
 if(document.fonts)document.fonts.load('1em Script').catch(()=>{});
-const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Your ride for",""],["Your ride has arrived.","Your Supercar Taxi has arrived, and ","getting there should be as exciting as being there."]];
+const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Your ride for",""],["Your ride has arrived.","Your Supercar Taxi has arrived",["Getting there should be as ","exciting"," as being there."]]];
 const nav=many('nav a'),ride=one('#ride'),app=one('#app'),shots=many('.shots picture'),buttons=many('.selectShots button');
 const meta=one('meta[name="theme-color"]');
 let span,rideTop,appTop,mode='',queued=false;
@@ -200,8 +200,9 @@ function animation(t){
  const [heading,description,strong]=rideSteps[step];
  if(title.textContent!==heading){
    title.textContent=heading;
+   title.style.color=step===2?'#ec2b24':'';
    detail.textContent=description;
-  if(strong){const b=document.createElement('strong');b.textContent=strong;detail.append(b)}
+  if(strong){const small=document.createElement('span'),line=document.createElement('strong'),word=document.createElement('i');small.textContent=description;word.textContent=strong[1];line.append(strong[0],word,strong[2]);detail.replaceChildren(small,' ',line)}
   story.classList.toggle('arrived',step===2);
    if(!reduced.matches&&story.animate)story.animate([{opacity:.45},{opacity:1}],{duration:210,easing:'ease-out'});
  }

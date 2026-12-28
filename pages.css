@@ -1,6 +1,7 @@
 /* Shared styles for booking.html + terms.html — mirrors the homepage look
    (same fonts, header, logo, red pill, footer). Kept separate from style.css
    because style.css is tuned for the cinematic scroll homepage. */
+@font-face{font-family:Script;src:url(fonts/script.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Manrope;src:url(fonts/regular.woff);font-weight:400;font-display:swap}
 @font-face{font-family:Manrope;src:url(fonts/bold.woff);font-weight:700;font-display:swap}
 @font-face{font-family:Space;src:url(fonts/display.woff);font-weight:700;font-display:swap}
@@ -220,3 +221,5 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 footer .indie{grid-column:1/-1;margin:.6rem 0 0;font-size:.8rem;font-weight:400;letter-spacing:0;color:#a9a6ae;text-align:center}
 @media(max-width:820px){footer .indie{order:4;text-align:inherit}}
 .btn.soon,.btn.soon:hover,.btn.soon:active{background:transparent;color:#d4d0d9;border:1px solid #4a4a4e;cursor:default;transform:none}
+/* Only the red words in a page title use the script (Yesteryear, free OFL licence). */
+h1 em{font-family:Script,Space,Arial,sans-serif;font-weight:400;font-size:1.14em;line-height:.9;letter-spacing:0;-webkit-text-stroke:0}
