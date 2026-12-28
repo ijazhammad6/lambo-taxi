@@ -357,8 +357,8 @@ selectShot(0);
 // A local, illustrative app journey. No account, dispatch or payment requests.
 const device=one('.device'),destination=one('#destination'),tryRide=one('#tryRide'),mapLine=one('#tripPath'),dot=one('#cabDot');
 const routes=[
- {trip:'M150 188L110 102 172 71 161 44',end:'161 44',fare:'£24.00'},
- {trip:'M150 188L110 102 75 119',end:'75 119',fare:'£18.00'}
+ {trip:'M150 188L110 102 172 71 161 44',end:'161 44',fare:'£37.41'},
+ {trip:'M150 188L110 102 75 119',end:'75 119',fare:'£30.04'}
 ];
 const approach='M276 126L225 149 150 188';
 let demoStep=0,trackFrame;
