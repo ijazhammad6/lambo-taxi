@@ -211,7 +211,7 @@ footer>a:last-child{justify-self:end}
  .places select{font-size:max(16px,1em)}
 }
 @media(max-height:700px) and (max-aspect-ratio:4/5){
- .ridecopy h2 br{display:none}.ridecopy h2 em:before{content:" "}.ridecopy h2{font-size:9vw}.ridecopy p:last-child{font-size:.95rem;margin-top:.6rem}.ridecopy .eyebrow{margin-bottom:.6em}
+ .ridecopy h2 br{display:none}.ridecopy h2 em{margin-left:.26em}.ridecopy h2{font-size:9vw}.ridecopy p:last-child{font-size:.95rem;margin-top:.6rem}.ridecopy .eyebrow{margin-bottom:.6em}
  .rideStage .shots picture img,.rideStage .shots picture.active img{top:57%;height:44%}
 }
 @media(max-height:480px) and (min-aspect-ratio:4/5){
@@ -440,7 +440,7 @@ body #head{position:fixed;transition:background .3s}
  .heroInk{padding-top:calc(var(--header) + 3svh)}
  .heroInk:before{background:linear-gradient(#050505 32%,transparent 56%,transparent 74%,#050505 91%)}
 }
-@media(max-aspect-ratio:1/1) and (max-height:730px){
+@media(max-aspect-ratio:1/1) and (max-height:790px){
  .pitch h1{font-size:min(17vw,11svh);margin:.42em auto .34em}
  .pitch h1 em{display:inline-block;margin-left:0}
  .actions{bottom:14svh}
@@ -483,7 +483,7 @@ body #head{position:fixed;transition:background .3s}
  .scene{--w:min(100vw,62svh);width:var(--w);aspect-ratio:941/1672;right:calc(50% - var(--w)/2);top:calc(87.4svh - 66px - var(--w)*1.395);mask-image:none}
  .heroInk:before{background:linear-gradient(#0a0a0a 24%,transparent 50%,transparent 78%,#070707 95%)}
 }
-@media(max-aspect-ratio:1/1) and (max-height:730px){
+@media(max-aspect-ratio:1/1) and (max-height:790px){
  .scene{--w:min(100vw,56svh);top:calc(86svh - 60px - var(--w)*1.32);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 }
 @media(min-width:541px) and (max-aspect-ratio:1/1){.scene{mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
@@ -493,5 +493,10 @@ body #head{position:fixed;transition:background .3s}
  .heroInk .actions{display:none}
  .scene{top:calc(87.4svh - 22px - var(--w)*1.395)}
 }
-@media(max-width:540px) and (max-aspect-ratio:1/1) and (max-height:730px){.scene{top:calc(86svh - 26px - var(--w)*1.32)}}
+@media(max-width:540px) and (max-aspect-ratio:1/1) and (max-height:790px){.scene{top:calc(86svh - 26px - var(--w)*1.32)}}
 @media(max-height:485px) and (min-aspect-ratio:1/1){.heroInk .actions{display:none}}
+
+/* Room between plain words and red script words. */
+.occasions h2 em{margin-left:.12em}
+.ridecopy h2,.copy h2{line-height:1.05}
+.nb{white-space:nowrap}
