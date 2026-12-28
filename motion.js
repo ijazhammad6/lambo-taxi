@@ -179,7 +179,7 @@ function activate(){
 }
 // Wait for journey intent before fetching the animation sheets.
 if(!navigator.connection?.saveData && !reduced.matches){
- for(const link of many('#tour,a[href="#journey"]')){
+ for(const link of many('a[href="#journey"]')){
   link.addEventListener('pointerenter',activate,{once:true});
  }
 }
@@ -365,37 +365,6 @@ many('.previews button').forEach((button,i)=>button.addEventListener('click',()=
  cinema(scrollY);
  buttons[i].focus({preventScroll:true});
 }));
-
-// The optional guided tour uses the same timeline as scrolling and the slider.
-const tour=one('#tour'),stopTour=one('#stopTour');
-let playback=0;
-function stopPlayback(event){
- if(event?.type==='keydown' && !['Escape','Tab','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(event.key))return;
- if(!playback)return;
- cancelAnimationFrame(playback);
- playback=0;
- if(document.activeElement===stopTour)progress.focus({preventScroll:true});
- stopTour.hidden=true;
-}
-tour.addEventListener('click',()=>{
- activate();
- const begin=performance.now();
- stopTour.hidden=false;
- stopTour.focus({preventScroll:true});
- function advance(now){
-  const elapsed=clamp((now-begin)/12000);
-  go(span*(start+(1-start)*elapsed));
-  if(elapsed===1)stopPlayback();
-  else playback=requestAnimationFrame(advance);
- }
- advance(begin);
-});
-stopTour.addEventListener('click',stopPlayback);
-for(const event of ['wheel','pointerdown','keydown','touchstart']){
- window.addEventListener(event,stopPlayback,{passive:true});
-}
-document.addEventListener('visibilitychange',stopPlayback);
-reduced.addEventListener('change',stopPlayback);
 let initial;
 ride.addEventListener('touchstart',e=>{initial=e.touches[0]},{passive:true});
 ride.addEventListener('touchend',e=>{

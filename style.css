@@ -387,12 +387,8 @@ body #head{position:fixed;transition:background .3s}
 .pitch h1 em{font:inherit;color:var(--red);display:block;position:relative;width:max-content;margin-left:.89em;margin-top:-.015em}
 .pitch h1 svg{color:var(--red);position:absolute;bottom:-.13em;width:111%;left:-7%}
 .summary{max-width:min(23em,33vw);font-size:clamp(16px,1.32vw,24px);letter-spacing:-.014em;line-height:1.6;text-wrap:pretty;color:#e1e1df}
-.actions,#tour,#tour span{display:flex;align-items:center}
+.actions{display:flex;align-items:center}
 .actions{gap:clamp(20px,2.15vw,40px);margin-top:clamp(22px,4svh,46px)}
-#tour{font:700 clamp(14px,1.04vw,19px)/1.3 Manrope,sans-serif;gap:.88em;white-space:nowrap;min-height:44px}
-#tour span{justify-content:center;width:2.9em;height:2.9em;border:1px solid #ffffff80;border-radius:50%;transition:color .2s,border-color .2s}
-#tour svg{width:1.22em;height:1.22em}
-#tour:hover span{color:var(--red);border-color:var(--red)}
 .controls{grid-template-columns:1fr auto;bottom:max(4.3svh,env(safe-area-inset-bottom));color:#fff}
 .explore{gap:1.2em;min-height:44px;width:fit-content;font-size:clamp(10px,.77vw,14px);color:#dededd}
 .explore svg{width:21px;height:32px;color:var(--red)}
@@ -404,7 +400,6 @@ body #head{position:fixed;transition:background .3s}
 .previews button:first-of-type,.previews button:hover{border-color:var(--red)}
 .previews button img{width:100%;height:100%;object-fit:cover;object-position:right;transform-origin:70% 60%;transform:scale(1.3);transition:transform .4s}
 .previews button:hover img{transform:scale(1.5)}
-#stopTour{position:absolute;z-index:1;right:0;border:1px solid #ffffff6e;background:#090909;border-radius:40px;min-height:44px;padding:0 1.25em}
 #occasions{scroll-margin-top:var(--header)}
 .occasions a{display:flex;justify-content:space-between;align-items:center}
 .occasions a:after{content:"";width:.64em;height:.64em;background:var(--red);clip-path:polygon(12% 0,100% 0,100% 88%,89% 88%,89% 19%,8% 100%,0 92%,81% 11%,12% 11%)}
@@ -424,7 +419,6 @@ body #head{position:fixed;transition:background .3s}
 }
 @media(max-width:1100px){
  .actions .plan{padding:0 1.25em;gap:.68em;font-size:14px}
- #tour{font-size:13px;gap:.7em}
  .pitch{width:45vw}
  .summary{font-size:16px;max-width:21em}
 }
@@ -446,7 +440,6 @@ body #head{position:fixed;transition:background .3s}
  .explore{font-size:9px;gap:.7em;letter-spacing:.13em}
  .explore svg{width:16px}
  .controls{bottom:max(2.1svh,env(safe-area-inset-bottom))}
- .controls:has(#stopTour:not([hidden])) .scrub{width:100%;padding-right:115px}
 }
 @media(max-aspect-ratio:1/1) and (max-width:540px){
  .pitch h1{font-size:min(24vw,11.9svh);width:fit-content;margin:.25em auto .26em;line-height:.84}
@@ -468,7 +461,7 @@ body #head{position:fixed;transition:background .3s}
 }
 @media(max-width:370px){
  .actions{gap:14px}.actions .plan{font-size:13px;padding:0 1em}
- #tour{font-size:12px}.previews button{width:48px}
+ .previews button{width:48px}
 }
 @media(max-height:650px) and (min-aspect-ratio:1/1){
  .pitch h1{font-size:min(10.5vw,15svh)}
@@ -486,4 +479,4 @@ body #head{position:fixed;transition:background .3s}
  .controls:not(.dark){pointer-events:none}
  .controls.dark .scrub{width:48%}
 }
-@media(prefers-reduced-motion:reduce){#tour{display:none}.track{height:250svh}}
+@media(prefers-reduced-motion:reduce){.track{height:250svh}}
