@@ -1,3 +1,4 @@
+@font-face{font-family:Script;src:url(fonts/script.woff2);font-weight:400;font-display:swap}
 @font-face{font-family:Manrope;src:url(fonts/regular.woff);font-weight:400;font-display:swap}
 @font-face{font-family:Manrope;src:url(fonts/bold.woff);font-weight:700;font-display:swap}
 @font-face{font-family:Space;src:url(fonts/display.woff);font-weight:700;font-display:swap}
@@ -487,3 +488,14 @@ footer .indie{grid-column:1/-1;margin:.6rem 0 0;font-size:.8rem;font-weight:400;
 .demoNote{display:flex;align-items:center;gap:.35em;white-space:nowrap}
 #pauseDemo{min-height:44px;padding:0 .5em;color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:.25em}
 #pauseDemo[hidden]{display:none}
+/* The last ride headline is in Yesteryear, a free (OFL) script. It is not any car maker's lettering. */
+.rideStory.arrived #phase{font-family:Script,Space,Arial,sans-serif;font-weight:400;font-size:min(7.6vw,10svh);line-height:.98;letter-spacing:0}
+.rideStory.arrived #detail{margin-top:1.25em;max-width:none}
+#detail strong{font-weight:700;color:#fff}
+@media(max-aspect-ratio:4/5){.rideStory.arrived #phase{font-size:min(12.4vw,8svh)}.rideStory.arrived #detail{max-width:19em;margin-top:1em}}
+@media(max-height:480px) and (min-aspect-ratio:6/5){.rideStory.arrived{top:calc(var(--header) + 1.5svh)}.rideStory.arrived #phase{font-size:8.6svh}.rideStory.arrived #detail{margin-top:.55em}}
+/* Main page title: the same script, all white. Drawn shapes, so nothing jumps while a font loads. */
+h1 img{object-fit:contain}
+@media(min-aspect-ratio:4/5){h1{top:clamp(74px,12.5%,190px);height:min(32%,19.5vw)}}
+@media(max-aspect-ratio:4/5){h1{gap:0}h1 .narrow{width:min(100%,43svh);height:auto}h1 .narrow:last-child{width:min(52%,22.4svh);margin-top:-1.5%}}
+@media(max-height:480px) and (min-aspect-ratio:6/5){h1{top:58px;height:27%}}

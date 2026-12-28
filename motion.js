@@ -10,7 +10,9 @@ const progress=one('#progress'),road=one('#road'),driven=one('.driven'),rider=on
 const scrub=one('.scrub'),region=one('.region'),scrollHint=one('.scroll');
 const title=one('#phase'),art=one('.assemblyArt'),canvas=one('#parts'),ctx=canvas.getContext('2d',{alpha:true});
 const bodyShell=one('.bodyShell'),panelBox=one('.panels'),beams=many('.beam');let completed=one('.complete');
-const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Your ride for",""],["Your ride has arrived.","Cardiff Bay · Your driver is outside."]];
+// Fetch the script font before the last headline needs it.
+if(document.fonts)document.fonts.load('1em Script').catch(()=>{});
+const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Your ride for",""],["Your ride has arrived.","Your Supercar Taxi has arrived, and ","getting there should be as exciting as being there."]];
 const nav=many('nav a'),ride=one('#ride'),app=one('#app'),shots=many('.shots picture'),buttons=many('.selectShots button');
 const meta=one('meta[name="theme-color"]');
 let span,rideTop,appTop,mode='',queued=false;
@@ -195,11 +197,12 @@ function animation(t){
  if(next!==wanted){dir=next>wanted?1:-1;wanted=next;paint();pump()}
 
  const step=scene<.355?0:scene<.917?1:2;
- const [heading,description]=rideSteps[step];
+ const [heading,description,strong]=rideSteps[step];
  if(title.textContent!==heading){
    title.textContent=heading;
    detail.textContent=description;
-   title.style.color=step===2?'#ec2b24':'';
+  if(strong){const b=document.createElement('strong');b.textContent=strong;detail.append(b)}
+  story.classList.toggle('arrived',step===2);
    if(!reduced.matches&&story.animate)story.animate([{opacity:.45},{opacity:1}],{duration:210,easing:'ease-out'});
  }
  story.classList.toggle('lead',step===1);
