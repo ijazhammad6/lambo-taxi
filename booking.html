@@ -13,10 +13,10 @@
 <meta name="description" content="Plan your ride in Cardiff and South Wales. Choose a car and download your trip details before bookings open.">
 <link rel="icon" href="media/mark.svg">
 <link rel="preload" as="font" href="fonts/display.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="pages.css?v=39">
+<link rel="stylesheet" href="pages.css?v=41">
 <link rel="preload" as="font" type="font/woff2" href="fonts/script.woff2" crossorigin>
-<link rel="stylesheet" href="brand.css?v=39">
-<script defer src="navigation.js?v=39"></script>
+<link rel="stylesheet" href="brand.css?v=41">
+<script defer src="navigation.js?v=41"></script>
 </head>
 <body class="planner">
 
@@ -36,7 +36,7 @@
 <main>
  <section class="hero">
   <h1>Plan your <em>ride.</em></h1>
-  <p class="lead">Online booking opens soon. You can save a plan on your device today. This won’t reserve a car.</p>
+  <p class="lead">Soon you’ll be able to book in the app or send a request from this page. For now, fill in your trip and save a copy to your phone or computer. This doesn’t book a car.</p>
  </section>
 
  <section class="grid">
@@ -71,12 +71,12 @@
     <fieldset id="contact" disabled hidden><legend>Your details</legend>
     <div class="row">
      <div class="field"><label for="name">Full name</label><input id="name" name="name" required autocomplete="name"><p class="err" id="name-err"></p></div>
-     <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="07…" aria-describedby="phone-hint"><p class="hint" id="phone-hint">So we can ring you to confirm.</p><p class="err" id="phone-err"></p></div>
+     <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="07…" aria-describedby="phone-hint"><p class="hint" id="phone-hint">So we can confirm your request.</p><p class="err" id="phone-err"></p></div>
     </div>
     </fieldset>
     <button class="btn submit" type="submit" disabled>Download trip plan</button>
     <noscript>Enable JavaScript to download your plan.</noscript>
-    <p class="formnote">Your trip details stay on this device. Nothing is sent to us.</p>
+    <p class="formnote">This only saves a copy for you. Nothing is sent to us yet.</p>
     <div class="result" id="result" role="status" tabindex="-1"></div>
    </form>
   </div>
@@ -116,7 +116,7 @@
   return !m;
  }
  if(openForRequests){
-  document.querySelector('.lead').textContent='Prepare your booking request and send it by email. We’ll call you to confirm availability.';
+  document.querySelector('.lead').textContent='Prepare your booking request and send it by email. We’ll reply to confirm availability.';
   var contact=document.getElementById('contact');
   contact.disabled=contact.hidden=false;
   f.querySelector('.submit').textContent='Prepare booking email';
@@ -168,7 +168,7 @@
   }
   var body='New booking request (Supercar Taxi)\n\nName: '+v('name')+'\nPhone: '+v('phone')+'\n'+trip;
   location.href='mailto:'+BOOKING_EMAIL+'?subject='+encodeURIComponent('Booking request: '+v('name')+', '+v('date')+' '+v('time'))+'&body='+encodeURIComponent(body);
-  message('One step left: press send in your email app','We’ll ring you to confirm once your email arrives. Your ride isn’t booked until we do. If no email opened, copy your request and email it to '+BOOKING_EMAIL+'.',body);
+  message('One step left: press send in your email app','We’ll reply to confirm once your email arrives. Your ride isn’t booked until we do. If no email opened, copy your request and email it to '+BOOKING_EMAIL+'.',body);
   result.focus();
  });
  f.querySelector('.submit').disabled=false;

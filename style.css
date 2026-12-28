@@ -421,7 +421,7 @@ body #head{position:fixed;transition:background .3s}
  .heroInk{display:block;padding-top:calc(var(--header) + 4svh);text-align:center}
  .heroInk:before{background:linear-gradient(#050505 28%,transparent 57%,transparent 72%,#050505 96%)}
  .pitch{width:auto;max-width:none}
- .location{justify-content:center;font-size:clamp(10px,2.5vw,14px)}
+ .location{justify-content:center;font-size:clamp(12px,3vw,15px);letter-spacing:.16em}
  .pitch h1{font-size:min(17vw,12.4svh);margin:.42em auto .34em;transform-origin:center}
  .pitch h1 em{display:inline-block;margin:0}
  .summary{margin:auto;font-size:clamp(14px,3.85vw,19px);line-height:1.45;max-width:23em;text-wrap:balance}
@@ -430,7 +430,7 @@ body #head{position:fixed;transition:background .3s}
  .previews span{display:none}
  .previews{gap:8px}
  .previews button{height:44px;aspect-ratio:1.4}
- .explore{font-size:9px;gap:.7em;letter-spacing:.13em}
+ .explore{font-size:11px;gap:.7em;letter-spacing:.08em}
  .explore svg{width:16px}
  .controls{bottom:max(2.1svh,env(safe-area-inset-bottom))}
 }
@@ -459,7 +459,7 @@ body #head{position:fixed;transition:background .3s}
  .summary{font-size:14px;line-height:1.4;max-width:35vw}
  .actions{margin-top:16px}.actions .plan{height:44px}
  .previews span{display:none}.previews button{height:44px}
- .controls{bottom:2svh}.location{font-size:10px}
+ .controls{bottom:2svh}.location{font-size:12px}
 }
 @media(max-height:485px) and (min-aspect-ratio:1/1){
  .pitch h1{font-size:min(8.8vw,17svh);margin:.2em 0 .36em}
@@ -487,3 +487,11 @@ body #head{position:fixed;transition:background .3s}
  .scene{--w:min(100vw,56svh);top:calc(86svh - 60px - var(--w)*1.32);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
 }
 @media(min-width:541px) and (max-aspect-ratio:1/1){.scene{mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}
+
+/* Phones: no big button over the car; "Plan your ride" stays in the top bar. */
+@media(max-width:540px) and (max-aspect-ratio:1/1){
+ .heroInk .actions{display:none}
+ .scene{top:calc(87.4svh - 22px - var(--w)*1.395)}
+}
+@media(max-width:540px) and (max-aspect-ratio:1/1) and (max-height:730px){.scene{top:calc(86svh - 26px - var(--w)*1.32)}}
+@media(max-height:485px) and (min-aspect-ratio:1/1){.heroInk .actions{display:none}}
