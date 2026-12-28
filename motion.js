@@ -7,21 +7,19 @@ const start=.136, bodyStart=.635, finish=.963;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const stage=one('.stage'),track=one('.track'),header=one('#head'),intro=one('.intro'),ink=one('.heroInk'),ctrl=one('.controls');
 const progress=one('#progress'),road=one('#road'),driven=one('.driven'),rider=one('.rider');
-const scrub=one('.scrub'),region=one('.region'),scrollHint=one('.scroll');
+const scrub=one('.scrub'),previews=one('.previews'),scrollHint=one('.explore');
 const title=one('#phase'),art=one('.assemblyArt'),canvas=one('#parts'),ctx=canvas.getContext('2d',{alpha:true});
 const bodyShell=one('.bodyShell'),panelBox=one('.panels'),beams=many('.beam');let completed=one('.complete');
-// Fetch the script font before the last headline needs it.
-if(document.fonts)document.fonts.load('1em Script').catch(()=>{});
-const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Your destination. Your fixed fare."],["Your ride for",""],["Your ride has arrived.","Your Supercar Taxi has arrived",["Getting there should be as ","exciting"," as being there."]]];
-const nav=many('nav a'),ride=one('#ride'),app=one('#app'),shots=many('.shots picture'),buttons=many('.selectShots button');
+const story=one('.rideStory'),detail=one('#detail'),rideSteps=[["It starts with a tap.","Choose a destination and see your fixed fare."],["Your ride for",""],["Your ride has arrived.","Your Supercar Taxi has arrived",["Getting there should be as ","exciting"," as being there."]]];
+const nav=many('#navigation a'),occasions=one('#occasions'),ride=one('#ride'),app=one('#app'),shots=many('.shots picture'),buttons=many('.selectShots button');
 const meta=one('meta[name="theme-color"]');
-let span,rideTop,appTop,mode='',queued=false;
+let span,rideTop,occasionsTop,appTop,mode='',queued=false;
 const rideStage=one('.rideStage');
 let viewHeight,headHeight,gallerySpan;
 function dimensions(){
  const h=stage.clientHeight;
  viewHeight=h;headHeight=header.offsetHeight;
- span=track.offsetHeight-h;rideTop=ride.offsetTop;appTop=app.offsetTop;
+ span=track.offsetHeight-h;rideTop=ride.offsetTop;occasionsTop=occasions.offsetTop;appTop=app.offsetTop;
  gallerySpan=Math.max(1,ride.offsetHeight-rideStage.offsetHeight);
 
  one('#journey').style.top=(start*span)+'px';
@@ -165,9 +163,12 @@ function pump(){
   loadSheet(n)
  }
 }
-// Unpack the large pictures while the page is quiet, so none is unpacked mid-scroll.
+// Start decoding the body panels while the map is on screen.
 function unpack(){
- many('#chart img,.skyline,.complete,.part img,.shots img').forEach(img=>{img.loading='eager';img.decode?.().catch(()=>{})})
+ many('.assembly [data-src]').forEach(img=>{
+  img.src=compact && img===completed?'media/amber-small.webp':img.dataset.src;
+  img.decode?.().catch(()=>{});
+ })
 }
 function activate(){
  if(started)return;
@@ -176,8 +177,11 @@ function activate(){
  pump();
  for(const k of [8,2,3,4,5,6,7])bufferSheet(k)
 }
-if(!navigator.connection?.saveData&&!reduced.matches){
- if(document.readyState==='complete')activate();else window.addEventListener('load',activate,{once:true})
+// Wait for journey intent before fetching the animation sheets.
+if(!navigator.connection?.saveData && !reduced.matches){
+ for(const link of many('#tour,a[href="#journey"]')){
+  link.addEventListener('pointerenter',activate,{once:true});
+ }
 }
 // Giant service words roll past behind the car while it is built. One strip, moved
 // only by transform, so the browser never repaints the lettering.
@@ -202,7 +206,13 @@ function animation(t){
    title.textContent=heading;
    title.style.color=step===2?'#ec2b24':'';
    detail.textContent=description;
-  if(strong){const small=document.createElement('span'),line=document.createElement('strong'),word=document.createElement('i');small.textContent=description;word.textContent=strong[1];line.append(strong[0],word,strong[2]);detail.replaceChildren(small,' ',line)}
+   if(strong){
+    const small=document.createElement('span'),line=document.createElement('strong'),word=document.createElement('i');
+    small.textContent=description;
+    word.textContent=strong[1];
+    line.append(strong[0],word,strong[2]);
+    detail.replaceChildren(small,' ',line);
+   }
   story.classList.toggle('arrived',step===2);
    if(!reduced.matches&&story.animate)story.animate([{opacity:.45},{opacity:1}],{duration:210,easing:'ease-out'});
  }
@@ -230,8 +240,8 @@ function animation(t){
 }
 function setTheme(next){
  if(mode===next)return;mode=next;
- header.className=mode==='journey'||mode==='ride'?'night':mode==='app'?'solid':'';
- nav.forEach(n=>n.classList.toggle('active',n.hash==='#'+next));
+ header.className=mode==='journey'||mode==='ride'?'night':mode==='app'||mode==='occasions'?'solid':'';
+ nav.forEach(n=>n.classList.toggle('active',n.hash==='#'+(next==='intro'?'top':next)));
  meta.content=next==='app'?'#111112':'#0a0a0a';
 }
 const assembly=one('.assembly'),shotWrap=one('.shots');
@@ -264,8 +274,8 @@ function update(now=performance.now()){
  if(y===lastY&&old===displayY&&oldGallery===galleryY)return;
  lastY=y;
  const t=displayY/span,out=smooth(.004,.131,t),dark=out>.59;
- if(y>2&&!started)activate();
- if(y<rideTop){
+ if(y>2 && y<rideTop && !started)activate();
+ if(out!==prevOut || y<rideTop){
   if(out!==prevOut){
    intro.style.visibility=out>=1?'hidden':'visible';
    intro.style.opacity=1-smooth(.05,.85,out);
@@ -276,8 +286,9 @@ function update(now=performance.now()){
    prevOut=out
   }
   if(prevDark!==dark){
+   intro.inert=dark;
    ctrl.classList.toggle('dark',dark);
-   scrollHint.hidden=region.hidden=dark;scrub.hidden=!dark;prevDark=dark
+   scrollHint.hidden=previews.hidden=dark;scrub.hidden=!dark;prevDark=dark
   }
   if(prevHidden!==(out<.5)){
    prevHidden=out<.5;assembly.setAttribute('aria-hidden',String(prevHidden))
@@ -291,10 +302,10 @@ function update(now=performance.now()){
    progress.setAttribute('aria-valuetext',val<200?'Leaving Cardiff Central':val<955?'On the way':'At your pick-up');
    prevVal=val
   }
-  if(t!==lastScene){animation(t);lastScene=t}
+  if(y<rideTop && t!==lastScene){animation(t);lastScene=t}
  }
  if(y>=rideTop-viewHeight*1.1&&y<=appTop+viewHeight)cinema(galleryY);
- setTheme(y>=appTop-headHeight*.53?'app':y>=rideTop-viewHeight*.28?'ride':out>=.91?'journey':'intro');
+ setTheme(y>=appTop-headHeight*.53?'app':y>=occasionsTop-headHeight-2?'occasions':y>=rideTop-viewHeight*.28?'ride':out>=.91?'journey':'intro');
 }
 function schedule(){if(queued)return;queued=true;requestAnimationFrame(update)}
 function go(position,soft=false){
@@ -306,7 +317,7 @@ many('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
  if(e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
  e.preventDefault();
  const node=one(a.hash==='#download'?'#app':a.hash);
- const y=a.hash==='#journey'?span*start:node.getBoundingClientRect().top+scrollY;
+ const y=a.hash==='#journey'?span*start:node.getBoundingClientRect().top+scrollY-(node===occasions?headHeight:0);
  go(y,Math.abs(y-scrollY)<innerHeight*1.8);
  if(a.classList.contains('skip')){node.tabIndex=-1;node.focus({preventScroll:true})}
 }));
@@ -344,12 +355,47 @@ function cinema(y){
  });
  shotWrap.style.opacity=still?1:1-.36*smooth(.96,1,t)
 }
-function seekShot(i){
- if(reduced.matches){selectShot(i);cinema(scrollY);return}
- const length=gallerySpan;
- go(rideTop+length*[.035,.48,.878][i],true)
+function seekShot(i,soft=true){
+ if(reduced.matches){go(rideTop);selectShot(i);cinema(rideTop);return}
+ go(rideTop+gallerySpan*[.035,.48,.878][i],soft)
 }
 buttons.forEach((btn,i)=>btn.addEventListener('click',()=>seekShot(i)));
+many('.previews button').forEach((button,i)=>button.addEventListener('click',()=>{
+ seekShot(i,false);
+ cinema(scrollY);
+ buttons[i].focus({preventScroll:true});
+}));
+
+// The optional guided tour uses the same timeline as scrolling and the slider.
+const tour=one('#tour'),stopTour=one('#stopTour');
+let playback=0;
+function stopPlayback(event){
+ if(event?.type==='keydown' && !['Escape','Tab','ArrowUp','ArrowDown','PageUp','PageDown','Home','End'].includes(event.key))return;
+ if(!playback)return;
+ cancelAnimationFrame(playback);
+ playback=0;
+ if(document.activeElement===stopTour)progress.focus({preventScroll:true});
+ stopTour.hidden=true;
+}
+tour.addEventListener('click',()=>{
+ activate();
+ const begin=performance.now();
+ stopTour.hidden=false;
+ stopTour.focus({preventScroll:true});
+ function advance(now){
+  const elapsed=clamp((now-begin)/12000);
+  go(span*(start+(1-start)*elapsed));
+  if(elapsed===1)stopPlayback();
+  else playback=requestAnimationFrame(advance);
+ }
+ advance(begin);
+});
+stopTour.addEventListener('click',stopPlayback);
+for(const event of ['wheel','pointerdown','keydown','touchstart']){
+ window.addEventListener(event,stopPlayback,{passive:true});
+}
+document.addEventListener('visibilitychange',stopPlayback);
+reduced.addEventListener('change',stopPlayback);
 let initial;
 ride.addEventListener('touchstart',e=>{initial=e.touches[0]},{passive:true});
 ride.addEventListener('touchend',e=>{
