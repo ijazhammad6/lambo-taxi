@@ -130,3 +130,8 @@ footer .identity.seal img{height:clamp(92px,8.5vw,136px)}
 @media(prefers-reduced-motion:no-preference){
  #head .plan{transition:transform .18s ease,background .2s,border-color .2s}
 }
+
+/* Home page only: links to the event pages, on their own quiet row in the footer */
+footer .trips{grid-column:1/-1;justify-self:center;justify-content:center;margin-top:.4rem}
+footer .trips a{font-weight:500;color:#b9b9bc}
+@media(max-width:600px){footer .trips{margin-top:0}}
