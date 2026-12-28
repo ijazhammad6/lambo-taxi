@@ -363,10 +363,6 @@ footer .indie{grid-column:1/-1;margin:.6rem 0 0;font-size:.8rem;font-weight:400;
 body #head{position:fixed;transition:background .3s}
 #head:not(.night,.solid,:has([aria-expanded=true])){background:var(--black)}
 .heroInk{isolation:isolate;display:flex;align-items:center;padding:var(--header) var(--side) 10svh;color:white}
-.leadPhoto{
- position:absolute;z-index:-2;right:0;bottom:0;width:100%;height:100%;
- object-fit:cover;object-position:86% 53%;max-height:59vw;top:50%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent)
-}
 .heroInk:before{
  content:"";position:absolute;inset:0;z-index:-1;
  background:linear-gradient(90deg,#0a0a0a 0%,#0a0a0abb 23%,transparent 52%),
@@ -411,10 +407,8 @@ body #head{position:fixed;transition:background .3s}
 .ridecopy .eyebrow svg{display:none}
 .ridecopy .eyebrow:before{content:"";width:34px;height:2px;background:var(--red)}
 @media(min-aspect-ratio:19/10){
- .leadPhoto{object-fit:contain;width:auto;max-width:78vw;mask-image:linear-gradient(90deg,transparent,#000 26%)}
 }
 @media(max-aspect-ratio:3/2){
- .leadPhoto{object-fit:contain;width:100%;height:auto;top:51%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 12%,#000 90%,transparent)}
  .heroInk:before{background:linear-gradient(90deg,#050505 4%,#050505ab 24%,transparent 54%)}
 }
 @media(max-width:1100px){
@@ -425,7 +419,6 @@ body #head{position:fixed;transition:background .3s}
 @media(max-aspect-ratio:1/1){
  .copy h2{font-size:clamp(40px,10.5vw,76px)}
  .heroInk{display:block;padding-top:calc(var(--header) + 4svh);text-align:center}
- .leadPhoto{top:58%;width:145%;height:auto;right:-3%;max-height:49svh;object-fit:cover;object-position:91% 60%;mask-image:linear-gradient(transparent,#000 23%,#000 81%,transparent)}
  .heroInk:before{background:linear-gradient(#050505 28%,transparent 57%,transparent 72%,#050505 96%)}
  .pitch{width:auto;max-width:none}
  .location{justify-content:center;font-size:clamp(10px,2.5vw,14px)}
@@ -444,7 +437,6 @@ body #head{position:fixed;transition:background .3s}
 @media(max-aspect-ratio:1/1) and (max-width:540px){
  .pitch h1{font-size:min(24vw,11.9svh);width:fit-content;margin:.25em auto .26em;line-height:.84}
  .pitch h1 em{display:block;margin-left:1.1em}
- .leadPhoto{width:154%;top:60%;right:-3%;max-height:54svh}
  .heroInk{padding-top:calc(var(--header) + 3svh)}
  .heroInk:before{background:linear-gradient(#050505 32%,transparent 56%,transparent 74%,#050505 91%)}
 }
@@ -452,7 +444,6 @@ body #head{position:fixed;transition:background .3s}
  .pitch h1{font-size:min(17vw,11svh);margin:.42em auto .34em}
  .pitch h1 em{display:inline-block;margin-left:0}
  .actions{bottom:14svh}
- .leadPhoto{top:55%;max-height:52svh}
  .heroInk:before{background:linear-gradient(#050505 26%,transparent 51%,transparent 68%,#050505 87%)}
 }
 @media(max-width:410px){
@@ -480,3 +471,22 @@ body #head{position:fixed;transition:background .3s}
  .controls.dark .scrub{width:48%}
 }
 @media(prefers-reduced-motion:reduce){.track{height:250svh}}
+
+/* First screen: the car stands in front of the Cardiff skyline. Both sit in one box, so they always line up. */
+.scene{position:absolute;z-index:-2;right:0;top:calc(var(--header)*.72);width:100%;aspect-ratio:1672/941;
+ mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.scene picture{display:contents}
+.skylinePhoto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.leadCar{position:absolute;left:45%;top:35.5%;width:50%;height:auto;filter:brightness(.88) contrast(1.05) drop-shadow(0 1.6vw 1vw #000)}
+@media(min-aspect-ratio:16/9){.scene{width:auto;height:100%}}
+@media(max-aspect-ratio:3/2) and (min-aspect-ratio:1001/1000){.scene{top:max(calc(var(--header)*.72),calc(54% - 28vw))}}
+@media(max-aspect-ratio:1/1){
+ .scene{--w:min(100vw,62svh);width:var(--w);aspect-ratio:941/1672;right:calc(50% - var(--w)/2);top:calc(87.4svh - 66px - var(--w)*1.395);mask-image:none}
+ .leadCar{left:4%;top:52.6%;width:92%}
+ .heroInk:before{background:linear-gradient(#0a0a0a 24%,transparent 50%,transparent 78%,#070707 95%)}
+}
+@media(max-aspect-ratio:1/1) and (max-height:730px){
+ .scene{--w:min(100vw,56svh);top:calc(86svh - 60px - var(--w)*1.32)}
+ .leadCar{top:48.4%}
+}
+@media(min-width:541px) and (max-aspect-ratio:1/1){.scene{mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}}

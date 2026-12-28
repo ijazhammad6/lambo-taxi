@@ -13,13 +13,14 @@
 <meta property="og:url" content="https://ijazhammad6.github.io/lambo-taxi/"><meta property="og:image" content="https://ijazhammad6.github.io/lambo-taxi/media/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="media/touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://ijazhammad6.github.io/lambo-taxi/#organization","name":"Supercar Taxi","url":"https://ijazhammad6.github.io/lambo-taxi/","logo":"https://ijazhammad6.github.io/lambo-taxi/media/touch-icon.png","description":"Chauffeur-driven private hire in Cardiff and South Wales.","areaServed":[{"@type":"City","name":"Cardiff"},{"@type":"AdministrativeArea","name":"South Wales"}]},{"@type":"WebSite","@id":"https://ijazhammad6.github.io/lambo-taxi/#website","name":"Supercar Taxi","url":"https://ijazhammad6.github.io/lambo-taxi/","publisher":{"@id":"https://ijazhammad6.github.io/lambo-taxi/#organization"}}]}</script>
-<link rel="preload" as="image" href="media/front-red.webp" fetchpriority="high">
+<link rel="preload" as="image" href="media/skyline-wide.webp" media="(min-aspect-ratio:1001/1000)" fetchpriority="high">
+<link rel="preload" as="image" href="media/skyline-tall.webp" media="(max-aspect-ratio:1/1)" fetchpriority="high">
 <link rel="preload" as="font" href="fonts/bold.woff" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=37">
-<script defer src="motion.js?v=37"></script>
+<link rel="stylesheet" href="style.css?v=38">
+<script defer src="motion.js?v=38"></script>
 <link rel="preload" as="font" type="font/woff2" href="fonts/script.woff2" crossorigin>
-<link rel="stylesheet" href="brand.css?v=37">
-<script defer src="navigation.js?v=37"></script>
+<link rel="stylesheet" href="brand.css?v=38">
+<script defer src="navigation.js?v=38"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -73,7 +74,10 @@
   </div>
   <div class="intro">
    <div class="heroInk">
-    <img class="leadPhoto" src="media/front-red.webp" alt="Yellow Lamborghini Urus outside the Wales Millennium Centre at night" width="1672" height="941" fetchpriority="high">
+    <div class="scene">
+     <picture><source media="(max-aspect-ratio:1/1)" srcset="media/skyline-tall.webp" width="941" height="1672"><img class="skylinePhoto" src="media/skyline-wide.webp" alt="Cardiff at night: a castle clock tower, the stadium and the Wales Millennium Centre lit in red" width="1672" height="941" fetchpriority="high"></picture>
+     <picture><source media="(max-width:600px)" srcset="media/amber-small.webp"><img class="leadCar" src="media/amber.webp" alt="Yellow Lamborghini Urus" width="1774" height="887" fetchpriority="high"></picture>
+    </div>
     <div class="pitch">
      <p class="location"><svg aria-hidden="true"><use href="#pin"/></svg>Cardiff &amp; South Wales</p>
      <h1>Supercar <em>Taxi<svg aria-hidden="true" viewBox="0 0 260 28"><path fill="currentColor" d="M1 21Q65 3 184 3Q237 3 258 8C151 7 66 16 5 27L9 24L0 25Z"/></svg></em></h1>
