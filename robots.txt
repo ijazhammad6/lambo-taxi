@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ijazhammad6.github.io/lambo-taxi/sitemap.xml
+Sitemap: https://supercartaxi.co.uk/sitemap.xml
