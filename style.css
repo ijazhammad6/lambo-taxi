@@ -249,6 +249,7 @@ body #head{position:fixed;transition:background .3s}
 .slogan b{display:inline-block}
 .slogan b:first-child{color:var(--green)}
 .slogan b:last-child{color:var(--red);text-shadow:0 0 .54em #ec2b2460}
+@media(prefers-reduced-motion:no-preference){.armed:not(.playing) .message :is(h2,p,.slogan b){opacity:0}}
 .playing .message h2{animation:reveal 1s both}
 .playing .message p:first-of-type{animation:unveil 1s .55s both}
 @keyframes unveil{from{clip-path:inset(0 0 100%);transform:translateY(22px)}to{clip-path:inset(-5%)}}

@@ -25,6 +25,8 @@ function position(t){
  followRoad(taxi,path,dist,12,1.25);
 }
 let routeFrame;
+// Hide the words until their animation starts, so they never show, vanish and fade in again.
+journey.classList.add('armed');
 new IntersectionObserver(([entry])=>{
  if(entry.intersectionRatio<.28){
   if(!entry.isIntersecting){journey.classList.remove('playing');cancelAnimationFrame(routeFrame)}
@@ -84,8 +86,15 @@ function update(){
  if(index!==selected)markScene(index);
 }
 function queue(){if(!frame)frame=requestAnimationFrame(update)}
+// While the page is still gliding, count from where it is going, so quick taps on the arrows all register.
+let heading=-1,settled;
+function headFor(i){heading=i;clearTimeout(settled);settled=setTimeout(arrive,600)}
+function arrive(){heading=-1}
+window.addEventListener('scroll',()=>{if(heading<0)return;clearTimeout(settled);settled=setTimeout(arrive,160)},{passive:true});
+for(const event of ['wheel','touchmove'])window.addEventListener(event,arrive,{passive:true});
 function showScene(i){
  i=clamp(i,0,scenes.length-1);
+ headFor(i);
  const span=events.offsetHeight-stage.offsetHeight;
  scrollTo({top:events.offsetTop+(i+.45)*span/scenes.length,behavior:'smooth'})
 }
@@ -100,7 +109,8 @@ tabs.forEach((button,i)=>{
  });
 });
 many('.eventArrow').forEach((button,i)=>button.addEventListener('click',()=>{
- const index=selected+(i===0?-1:1);
+ const index=(heading<0?selected:heading)+(i===0?-1:1);
+ headFor(clamp(index,0,scenes.length-1));
  if(index===scenes.length)app.scrollIntoView({behavior:'smooth'});
  else if(index<0)journey.scrollIntoView({behavior:'smooth'});
  else showScene(index);
